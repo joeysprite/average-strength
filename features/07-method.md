@@ -1,6 +1,7 @@
 ---
-title: Method
-status: planned
+title: Methods
+status: live
+page: methods.html
 summary: What the numbers mean, how they are made, and where they fail.
 ---
 
@@ -24,11 +25,12 @@ One method page linked from the ratings.
 
 ## Depends on
 
-Card 03
+Nothing. Every new tab must add its own section here before it ships.
 
 ## Steps
 
-1. Write each section when its feature ships.
+1. Done: sections for Results vs. expected, Games, Teams and updates.
+2. Add a section with each new tab. Styles is next.
 
 ## Done when
 

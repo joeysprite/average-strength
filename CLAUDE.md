@@ -7,5 +7,7 @@
 - hoop2vec.net is a model for how the site works. Don't copy its code, text, charts or look.
 - No team or league logos. Use names and abbreviations.
 - Public data only, nothing from work. No automated MoneyPuck downloads without its permission.
+- Results vs. expected (xG Pythagorean) is the home page. Goal difference is not a headline metric.
+- Every tab needs a section on the Methods page before it ships.
 - Never show a model number without a test against a simple baseline.
 - Before committing: `python build.py`. Colors and type live in `static/site.css`, the name in `site.toml`.

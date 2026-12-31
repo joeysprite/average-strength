@@ -18,7 +18,7 @@ OUT = ROOT / "_site"
 SITE = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
 EASTERN = ZoneInfo("America/New_York")
 STATUSES = {"live": "Live", "next": "Next up", "planned": "Planned"}
-NAV = [("Home", "index.html"), ("Results vs. expected", "expected.html"), ("Games", "games.html"), ("Teams", "teams.html")]
+NAV = [("Results vs. expected", "index.html"), ("Games", "games.html"), ("Teams", "teams.html"), ("Methods", "methods.html")]
 VIEWS = {"all": "All situations", "5v5": "5-on-5 only"}
 WINDOWS = {"season": "Season", "last20": "Last 20 games", "last10": "Last 10 games"}
 
@@ -185,8 +185,7 @@ def games_table(games, records):
 # Pages ---------------------------------------------------------------------
 
 def page(filename, title, body, updated):
-    links = "".join(f'<a href="{href}"{" aria-current=page" if href == filename else ""}>{label}</a>' for label, href in NAV
-                    if href != "expected.html" or (ROOT / "data" / "results_vs_expected.json").exists())
+    links = "".join(f'<a href="{href}"{" aria-current=page" if href == filename else ""}>{label}</a>' for label, href in NAV)
     name = escape(SITE["name"])
     full = name if filename == "index.html" else f"{title} | {name}"
     robots = '<meta name="robots" content="noindex">' if SITE["hide_from_search"] else ""
@@ -197,7 +196,7 @@ def page(filename, title, body, updated):
 <body><a class="skip" href="#main">Skip to content</a>
 <header><a class="brand" href="index.html"><span class="spot" aria-hidden="true"></span>{name}</a><nav aria-label="Main">{links}</nav></header>
 <main id="main">{body}</main>
-<footer><p>{updated}</p><p>Data from the NHL. Not affiliated with or endorsed by the NHL or its teams.</p></footer>
+<footer><p>{updated}</p><p>Results from the NHL. Expected goals from <a href="https://moneypuck.com">MoneyPuck.com</a>. Not affiliated with or endorsed by the NHL or its teams.</p></footer>
 <script src="static/site.js"></script></body></html>
 """, encoding="utf-8")
 
@@ -206,61 +205,78 @@ def rinks(teams, *args):
     return rink(teams, *args) + rink(teams, *args, upright=True)
 
 
-def home(teams, cards, through, scored):
-    if scored:
-        title = "Past the red line, you're beating your numbers"
-        named = {t["abbr"]: t for t in teams}
-        ice, best = "", {}
-        for view in VIEWS:
-            table = [named[a] | {"diff": row["gap"]} for a, row in scored["views"][view]["season"].items()]
-            best[view] = max(table, key=lambda t: t["diff"])
-            what = "points percentage vs. expected"
-            ice += f'<div class="view" data-view="{view}">{rinks(table, 0.01, lambda v: share(v, True), what)}</div>'
-        lead = best["all"]
-        lede = (f'Each marker is an NHL team, placed by how far its points percentage sits above or below what its expected goals suggest. '
-                f'{escape(lead["name"])} are furthest above in all situations, at {share(lead["diff"], True)} through {long_date(scored["through"])}.')
-        ice = switch("view", VIEWS, "Expected goals from") + ice
-        more = '<p><a href="expected.html">See every team\'s numbers</a></p>'
-    else:
-        lead = max(teams, key=lambda t: t["diff"])
-        title, more = "Past the red line, you're outscoring people", ""
-        lede = (f'Each marker is an NHL team, placed by goal difference per game. {escape(lead["name"])} lead the league at '
-                f'{signed(lead["diff"])} through {long_date(through)}.')
-        ice = rinks(teams, 0.1, lambda v: signed(v, 2), "goals a game")
-    return f"""<section class="hero"><h1>{title}</h1>
-<p class="lede">{lede}</p>
-{ice}
-<p class="readout" aria-live="polite">Pick a team to see its record.</p>
-<p class="key"><span><i class="east"></i>Eastern Conference</span><span><i class="west"></i>Western Conference</span><span class="how">Stacking across the ice only keeps labels apart.</span></p>{more}</section>
-<section id="features"><h2>What's here and what's coming</h2><ul class="cards">{"".join(card_html(c) for c in cards)}</ul></section>"""
+def home(teams, cards, scored):
+    """The top metric: points percentage against xG Pythagorean expectation."""
+    coming = f'<section id="features"><h2>What\'s here and what\'s coming</h2><ul class="cards">{"".join(card_html(c) for c in cards)}</ul></section>'
+    title = "Past the red line, you're beating your expected goals"
+    if not scored:
+        return f"""<section class="hero"><h1>{title}</h1>
+<p class="lede">This page compares each team's points with its expected goals. The first weekly numbers haven't been added yet.</p>
+<p><a href="methods.html">How the comparison works</a></p></section>{coming}"""
 
-
-def expected_page(teams, scored):
-    named = {t["abbr"]: t["name"] for t in teams}
-    head = [("Rank", 1), ("Team", 1), ("Games", 0), ("Points %", 0), ("Expected %", 0), ("Gap", 0), ("Change this week", 0),
-            ("xG for", 0), ("xG against", 1), ("Official points %", 0)]
-    tables = ""
+    named = {t["abbr"]: t for t in teams}
+    ice = tables = ""
     for view, view_name in VIEWS.items():
         for window, window_name in WINDOWS.items():
             table = scored["views"][view][window]
-            weekly = window == "season" and any(row.get("change") is not None for row in table.values())
-            skip = set() if weekly else {6}
-            rows = ""
-            for rank, (abbr, row) in enumerate(sorted(table.items(), key=lambda item: -item[1]["gap"]), 1):
-                moved = row.get("change")
-                cells = [(rank, rank), None, (row["gp"], row["gp"]), (row["pct"], share(row["pct"])), (row["expected"], share(row["expected"])),
-                         (row["gap"], f'<b>{share(row["gap"], True)}</b>'), (moved or 0, "" if moved is None else share(moved, True)),
-                         (row["xgf"], f'{row["xgf"]:.2f}'), (row["xga"], f'{row["xga"]:.2f}'), (row["official"], share(row["official"]))]
-                rows += "<tr>" + team_cells([c for i, c in enumerate(cells) if i not in skip], named[abbr]) + "</tr>"
-            tables += (f'<section class="view" data-view="{view}" data-window="{window}"><h2>{window_name}, {view_name[0].lower() + view_name[1:]}</h2>'
-                       f'{sortable([h for i, h in enumerate(head) if i not in skip], rows)}</section>')
-    return f"""<h1>Results vs. expected</h1><p class="lede">Which teams have more points than their expected goals (xG) say they should, through {long_date(scored["through"])}.</p>
-<div class="switches">{switch("view", VIEWS, "Expected goals from")}{switch("window", WINDOWS, "Games counted")}</div>{tables}
-<section class="notes"><h2>How to read this</h2>
-<p><b>Expected %</b> is xG for² ÷ (xG for² + xG against²). <b>Points %</b> is the share of available points won, with a shootout counted as a tie: one point each.</p>
-<p><b>Gap</b> is points % minus expected %, adjusted so the league average is zero. A positive gap can come from goaltending, finishing, winning close games or luck, so it isn't the same as being good.</p>
-<p>The 5-on-5 view changes only the expected goals. Points always come from the whole game, so that gap also includes special teams, overtime and empty-net goals.</p>
-<p>xG totals are per game. Official points % is for reference and isn't used in the gap. Expected goals are from <a href="https://moneypuck.com">MoneyPuck.com</a>.</p></section>"""
+            tag = f'class="view" data-view="{view}" data-window="{window}"'
+            placed = [named[abbr] | {"diff": row["gap"]} for abbr, row in table.items()]
+            ice += f'<div {tag}>{rinks(placed, 0.01, lambda v: share(v, True), "points percentage vs. expected")}</div>'
+            tables += (f'<div {tag}><h2>{window_name}, {view_name[0].lower() + view_name[1:]}</h2>'
+                       f'{expected_table(table, named, window == "season")}</div>')
+    top, row = max(scored["views"]["all"]["season"].items(), key=lambda item: item[1]["gap"])
+    return f"""<section class="hero"><h1>{title}</h1>
+<p class="lede">Each marker is an NHL team, placed by its points percentage minus what its expected goals (xG) suggest. {escape(named[top]["name"])} are furthest above this season, at {share(row["gap"], True)} in all situations through {long_date(scored["through"])}.</p>
+<div class="switches">{switch("view", VIEWS, "Expected goals from")}{switch("window", WINDOWS, "Games counted")}</div>
+{ice}
+<p class="readout" aria-live="polite">Pick a team to see its number.</p>
+<p class="key"><span><i class="east"></i>Eastern Conference</span><span><i class="west"></i>Western Conference</span><span class="how">Stacking across the ice only keeps labels apart.</span></p></section>
+<section>{tables}
+<p class="after">Zero is typical for the league. A positive gap can come from goaltending, finishing, close wins or luck, so it isn't the same as being good. <a href="methods.html">How this works</a></p></section>{coming}"""
+
+
+def expected_table(table, named, season):
+    head = [("Rank", 1), ("Team", 1), ("Games", 0), ("Points %", 0), ("Expected %", 0), ("Gap", 0), ("Change this week", 0),
+            ("xG for", 0), ("xG against", 1), ("Official points %", 0)]
+    weekly = season and any(row.get("change") is not None for row in table.values())
+    skip = set() if weekly else {6}
+    rows = ""
+    for rank, (abbr, row) in enumerate(sorted(table.items(), key=lambda item: -item[1]["gap"]), 1):
+        moved = row.get("change")
+        cells = [(rank, rank), None, (row["gp"], row["gp"]), (row["pct"], share(row["pct"])), (row["expected"], share(row["expected"])),
+                 (row["gap"], f'<b>{share(row["gap"], True)}</b>'), (moved or 0, "" if moved is None else share(moved, True)),
+                 (row["xgf"], f'{row["xgf"]:.2f}'), (row["xga"], f'{row["xga"]:.2f}'), (row["official"], share(row["official"]))]
+        rows += "<tr>" + team_cells([c for i, c in enumerate(cells) if i not in skip], named[abbr]["name"]) + "</tr>"
+    return sortable([h for i, h in enumerate(head) if i not in skip], rows)
+
+
+def methods_page(scored):
+    example = ""
+    if scored:
+        abbr, row = max(scored["views"]["all"]["season"].items(), key=lambda item: item[1]["gap"])
+        raw = row["pct"] - row["expected"]
+        example = (f'<p><b>Worked example.</b> {abbr} averages {row["xgf"]:.2f} xG for and {row["xga"]:.2f} against, so its expected share is {share(row["expected"])}. '
+                   f'It has earned {share(row["pct"])} of its available points. The difference is {share(raw, True)}. Subtracting the league average of {share(raw - row["gap"], True)} leaves a gap of {share(row["gap"], True)}.</p>')
+    return f"""<h1>Methods</h1><p class="lede">What each tab shows, where its numbers come from and what they can't tell you.</p>
+<nav class="jump" aria-label="On this page"><a href="#expected">Results vs. expected</a><a href="#games">Games</a><a href="#teams">Teams</a><a href="#updates">Updates</a></nav>
+<div class="methods">
+<section id="expected"><h2>Results vs. expected</h2>
+<p><b>What it asks.</b> Has a team earned more or fewer points than the quality of its chances, for and against, would suggest?</p>
+<p><b>Expected goals (xG).</b> Each shot is given a probability of becoming a goal. A shot with a 10% chance counts as 0.10. Adding them up gives a team's xG. These come from MoneyPuck's model, not ours.</p>
+<p><b>Expected share.</b> We use the Pythagorean formula, which estimates how often a team should win from what it creates and allows:</p>
+<p class="formula">xG for\u00b2 \u00f7 (xG for\u00b2 + xG against\u00b2)</p>
+<p><b>Points percentage.</b> Points earned divided by points available. We count a shootout as a tie, one point each. Overtime results count as usual. Official points percentage has its own column and isn't used in the score.</p>
+<p><b>Gap.</b> Points percentage minus expected share, minus the league average of that difference. Overtime losses still earn a point, so without the last step most teams would look like they were beating expectations.</p>
+{example}
+<p><b>The switches.</b> \u201c5-on-5 only\u201d changes the xG, not the points. Points always come from the whole game, so that gap also includes special teams, overtime and empty-net goals. The last 20 and last 10 games are each team's own most recent games.</p>
+<p><b>What it can't tell you.</b> A gap doesn't say why. Goaltending, finishing, close-game results and luck all end up in it. It isn't adjusted for schedule strength, and a 10-game gap can swing on a single result. It describes what has happened and isn't a forecast.</p>
+<p>The method comes from <a href="https://github.com/joeysprite/Sports-Analytics/blob/main/NHL/pythagorean%20expectation.ipynb">this notebook</a>, which also tests it on past seasons. The site's version is <a href="https://github.com/joeysprite/average-strength/blob/main/scripts/results_vs_expected.py">here</a>.</p></section>
+<section id="games"><h2>Games</h2>
+<p>Final scores from the NHL's schedule for the seven days before the last update. Records are current, not as of each game. Nothing on this tab is estimated.</p></section>
+<section id="teams"><h2>Teams</h2>
+<p>The NHL's own standings, ranked by official points percentage. Shootout wins count as wins here, so the order can differ from Results vs. expected. Goals for and against are the NHL's totals divided by games played. They aren't adjusted for opponents.</p></section>
+<section id="updates"><h2>Updates</h2>
+<p>Scores and standings refresh each Monday morning. Expected goals are added by hand once a week, because MoneyPuck asks for permission before automated downloads. The two can be a few days apart, so each tab shows its own date.</p></section></div>"""
 
 
 def sortable(head, rows):
@@ -312,10 +328,9 @@ def main():
     shutil.copytree(ROOT / "static", OUT / "static")
     stamp = datetime.fromisoformat(schedule["fetched"])
     updated = f"Updated {long_date(schedule['today'])}, {stamp.hour % 12 or 12}:{stamp:%M} {stamp:%p} Eastern."
-    page("index.html", "Home", home(teams, cards, standings["through"], scored), updated)
-    if scored:
-        page("expected.html", "Results vs. expected", expected_page(teams, scored), updated)
+    page("index.html", "Results vs. expected", home(teams, cards, scored), updated)
     page("games.html", "Games", games_page(schedule, records), updated)
+    page("methods.html", "Methods", methods_page(scored), updated)
     page("teams.html", "Teams", teams_page(teams, standings["through"]), updated)
     print(f"Built {len(list(OUT.glob('*.html')))} pages and {len(cards)} feature cards in {OUT}")
 

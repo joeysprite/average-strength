@@ -74,7 +74,9 @@ th[aria-sort] button { color: var(--navy); font-weight: 750; text-decoration: un
 @media (prefers-reduced-motion: no-preference) { .team circle { transition: fill .12s; } }
 
 [hidden] { display: none !important; }
-.switches { display: flex; flex-wrap: wrap; gap: 12px 20px; } .hero .filter { margin-bottom: 20px; }
-main > .view { margin-top: 28px; } .view .teams tbody th { font-weight: 550; }
-.notes p { max-width: 68ch; }
+.switches { display: flex; flex-wrap: wrap; gap: 12px 20px; }
+.view .teams tbody th { font-weight: 550; }
+.switches { margin-bottom: 20px; } .after { max-width: 68ch; margin-top: 20px; }
+.jump { display: flex; flex-wrap: wrap; gap: 6px 24px; } .methods { max-width: 68ch; } .methods section { margin-top: 48px; scroll-margin-top: 16px; }
+.formula { background: var(--ice); border-left: 5px solid var(--blue); padding: 14px 18px; font-size: 1.15rem; font-weight: 650; }
 @media (max-width: 640px) { .filter button { padding: 8px 12px; } header nav { flex-wrap: wrap; gap: 0 18px; } }

@@ -4,7 +4,7 @@ status: next
 summary: Which teams have more points than their expected goals say they should, updated weekly.
 ---
 
-This is the site's top metric.
+This is the site's top metric and its home page.
 
 ## Question it answers
 
@@ -36,9 +36,9 @@ Nothing.
 ## Steps
 
 1. Done: `scripts/results_vs_expected.py`, checked against the notebook's code on invented games.
-2. Done: a page with the toggle and three windows, plus the home page rink. Both appear once real data is added.
+2. Done: the home page, with the toggle, three windows, rink and table. Numbers appear once real data is added.
 3. Run it on the real file and compare with the notebook.
-4. Set this card to live, with `page: expected.html`.
+4. Set this card to live, with `page: index.html`.
 5. Add the column to the Teams page.
 6. Ask MoneyPuck for permission to automate the weekly download.
 
