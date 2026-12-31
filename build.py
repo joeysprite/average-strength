@@ -315,7 +315,7 @@ def methods_page(scored, names):
 <section id="updates"><h2>Updates</h2>
 <p>Scores and standings refresh each Monday morning. Expected goals are added by hand once a week, because MoneyPuck asks for permission before automated downloads. The two can be a few days apart, so each tab shows its own date.</p></section>
 <section id="name"><h2>Why \u201cAverage Strength\u201d?</h2>
-<p>The site is run by a guy named Joe who says he's average at everything. An average Joe, in other words.</p>
+<p>The site is run by a guy named Joe who is average at everything; a true generalist. An average Joe, in other words. He tries not to take himself too seriously, and sports are not the real world.</p>
 <p>The name fits the numbers too. The league average is the yardstick for our main metric: zero means a team is getting about the results you'd expect, and everything else is measured from there.</p>
 <p>It's also a play on \u201ceven strength,\u201d hockey's term for when both teams have the same number of skaters on the ice.</p></section></div>"""
 
