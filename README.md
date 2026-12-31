@@ -14,6 +14,21 @@ python -m http.server -d _site
 
 Then open http://localhost:8000.
 
+## Weekly update
+
+1. Download the game-level file for all teams from [MoneyPuck's data page](https://moneypuck.com/data.htm) by hand. Automated downloads need their permission.
+2. Save it as `data/raw/all_teams.csv`. That folder is never uploaded.
+3. Run:
+
+   ```
+   python scripts/results_vs_expected.py data/raw/all_teams.csv
+   python build.py
+   ```
+
+4. Commit and push `data/results_vs_expected.json` and `data/shootout_winners.json`.
+
+Scores follow the method in [Sports-Analytics](https://github.com/joeysprite/Sports-Analytics/blob/main/NHL/pythagorean%20expectation.ipynb). To check the code, run `python -m unittest discover tests`.
+
 ## Where things are
 
 | Path | What it is |
@@ -22,6 +37,7 @@ Then open http://localhost:8000.
 | `features/later/` | Forecasting ideas set aside for now. Not shown on the site |
 | `build.py` | Turns data and cards into pages |
 | `scripts/fetch_nhl.py` | Downloads standings and the past week's games |
+| `scripts/results_vs_expected.py` | Scores teams against their expected goals |
 | `data/` | Last saved copy, used if a download fails |
 | `static/` | Styles, script, font and icon |
 | `site.toml` | Site name and wording |
@@ -32,7 +48,7 @@ Copy `features/_template.md` to a numbered file and fill it in. The title, statu
 
 ## Publish
 
-Publishing is off until you turn it on. A private repository needs GitHub Pro for Pages, and the published site is public even though the code isn't.
+Publishing is off until these are set. GitHub Pages needs this repository to be public, or a GitHub Pro account.
 
 1. Settings > Pages > Source: **GitHub Actions**
 2. Settings > Secrets and variables > Actions > Variables: add `PUBLISH` with the value `true`
@@ -42,4 +58,4 @@ It then republishes on every push and each Monday morning. The site is hidden fr
 
 ## Credits
 
-Data from the NHL's public web feed. Not affiliated with or endorsed by the NHL or its teams. Typeface: Archivo, SIL Open Font License. Site structure inspired by [hoop2vec.net](https://hoop2vec.net).
+Results from the NHL's public web feed. Expected goals from [MoneyPuck.com](https://moneypuck.com). Not affiliated with or endorsed by the NHL or its teams. Typeface: Archivo, SIL Open Font License. Site structure inspired by [hoop2vec.net](https://hoop2vec.net).

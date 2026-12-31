@@ -27,11 +27,22 @@ if (days.length) {
   show();
 }
 
-// Teams: filter by conference, sort by column
-const table = document.querySelector(".teams");
-if (table) {
+// Switches: show only the chosen view, such as 5-on-5 over the last 10 games
+const views = document.querySelectorAll(".view"), chosen = { view: "all", window: "season" };
+const showViews = () => views.forEach(el => {
+  el.hidden = el.dataset.view !== chosen.view || Boolean(el.dataset.window) && el.dataset.window !== chosen.window;
+});
+document.querySelectorAll("[data-set]").forEach(button => button.addEventListener("click", () => {
+  chosen[button.dataset.set] = button.dataset.to;
+  button.parentElement.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === button));
+  showViews();
+}));
+showViews();
+
+// Tables: filter by conference, sort by column
+document.querySelectorAll("table.teams").forEach(table => {
   const body = table.tBodies[0];
-  document.querySelectorAll(".filter button").forEach((button, _, all) => button.addEventListener("click", () => {
+  document.querySelectorAll("button[data-conf]").forEach((button, _, all) => button.addEventListener("click", () => {
     all.forEach(b => b.setAttribute("aria-pressed", b === button));
     [...body.rows].forEach(row => { row.hidden = Boolean(button.dataset.conf) && row.dataset.conf !== button.dataset.conf; });
   }));
@@ -43,4 +54,4 @@ if (table) {
     const value = row => row.cells[col].dataset.v;
     body.append(...[...body.rows].sort((a, b) => (up ? 1 : -1) * (col === 1 ? value(a).localeCompare(value(b)) : value(a) - value(b))));
   }));
-}
+});

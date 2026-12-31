@@ -15,7 +15,7 @@ A track record page, plus a separate simulated-bets page.
 ## Our hockey version
 
 - Calibration chart, Brier score and comparison with simple baselines.
-- No betting page. It adds little for employers.
+- No betting page.
 
 ## Data
 

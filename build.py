@@ -18,7 +18,9 @@ OUT = ROOT / "_site"
 SITE = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
 EASTERN = ZoneInfo("America/New_York")
 STATUSES = {"live": "Live", "next": "Next up", "planned": "Planned"}
-NAV = [("Home", "index.html"), ("Games", "games.html"), ("Teams", "teams.html")]
+NAV = [("Home", "index.html"), ("Results vs. expected", "expected.html"), ("Games", "games.html"), ("Teams", "teams.html")]
+VIEWS = {"all": "All situations", "5v5": "5-on-5 only"}
+WINDOWS = {"season": "Season", "last20": "Last 20 games", "last10": "Last 10 games"}
 
 
 def load(name):
@@ -28,6 +30,18 @@ def load(name):
 def signed(value, places=2):
     text = f"{abs(value):.{places}f}"
     return text if float(text) == 0 else ("+" if value > 0 else "\u2212") + text
+
+
+def share(value, sign=False):
+    """Percentages in hockey style: .550, or +.045 with a sign."""
+    text = (signed(value, 3) if sign else f"{value:.3f}")
+    return text.replace("0.", ".", 1) if abs(value) < 1 else text
+
+
+def switch(name, options, label):
+    buttons = "".join(f'<button data-set="{name}" data-to="{key}" aria-pressed="{"true" if i == 0 else "false"}">{text}</button>'
+                      for i, (key, text) in enumerate(options.items()))
+    return f'<div class="filter" role="group" aria-label="{label}">{buttons}</div>'
 
 
 def long_date(iso):
@@ -72,10 +86,10 @@ def card_html(card):
 FT, DOT = 5, 19
 
 
-def place(teams):
+def place(teams, unit):
     """Exact position along the ice; stacked across it only so labels don't collide."""
     biggest = max(abs(t["diff"]) for t in teams)
-    blue = max(0.3, math.ceil(biggest / 3.4 * 10) / 10)  # goals a game at each blue line
+    blue = max(1, math.ceil(biggest / 3.4 / unit)) * unit  # the value at each blue line
     placed = []
     for team in sorted(teams, key=lambda t: abs(t["diff"])):
         along = team["diff"] / blue * 25 * FT
@@ -89,9 +103,9 @@ def place(teams):
     return blue, placed
 
 
-def rink(teams, upright=False):
-    """Center ice is 0,0. `upright` turns the ice for phones, with the best teams at the top."""
-    blue, placed = place(teams)
+def rink(teams, unit, show, what, upright=False):
+    """Place teams by their `diff`. Center ice is 0,0. `upright` turns the ice for phones, with the best teams at the top."""
+    blue, placed = place(teams, unit)
     half_l, half_w = 100 * FT, 42.5 * FT
     xy = (lambda a, c: (c, -a)) if upright else (lambda a, c: (a, c))
 
@@ -105,9 +119,10 @@ def rink(teams, upright=False):
 
     w, h = (half_w, half_l) if upright else (half_l, half_w)
     name = "tall" if upright else "wide"
+    ice = f"{name}-{id(teams)}"
     boards = f'x="{-w:g}" y="{-h:g}" width="{2 * w:g}" height="{2 * h:g}" rx="{28 * FT}"'
-    parts = [f'<clipPath id="ice-{name}"><rect {boards}/></clipPath><rect class="ice" {boards}/>',
-             f'<g clip-path="url(#ice-{name})">']
+    parts = [f'<clipPath id="{ice}"><rect {boards}/></clipPath><rect class="ice" {boards}/>',
+             f'<g clip-path="url(#{ice})">']
     for end in (-1, 1):
         parts += [circle(end * 89 * FT, 0, 6 * FT, "crease"), line(end * 89 * FT, "goal"), line(end * 25 * FT, "blue")]
         for across in (-22, 22):
@@ -117,20 +132,20 @@ def rink(teams, upright=False):
 
     for value in (-blue, 0, blue):
         along = value / blue * 25 * FT
-        label = "Even" if value == 0 else signed(value, 1)
+        label = "Even" if value == 0 else show(value)
         if upright:
             parts.append(f'<text class="scale" x="{-half_w - 10:g}" y="{-along + 5:g}" text-anchor="end">{label}</text>')
         else:
             parts.append(f'<text class="scale" x="{along:g}" y="{half_w + 28:g}" text-anchor="middle">{label}</text>')
     for team, along, across in sorted(placed, key=lambda p: -p[1]):
         x, y = xy(along, across)
-        note = f'{team["name"]}: {signed(team["diff"])} goals a game, {team["w"]}-{team["l"]}-{team["ot"]}'
+        note = f'{team["name"]}: {show(team["diff"])} {what}, {team["w"]}-{team["l"]}-{team["ot"]}'
         parts.append(f'<a class="team {team["conference"].lower()}" href="teams.html#{team["abbr"]}" aria-label="{escape(note)}" '
                      f'data-note="{escape(note)}"><circle cx="{x:.1f}" cy="{y:.1f}" r="{DOT}"/>'
                      f'<text x="{x:.1f}" y="{y + 4.5:.1f}" text-anchor="middle">{team["abbr"]}</text></a>')
     pad = (62, 8, 12, 8) if upright else (8, 8, 8, 40)  # left, top, right, bottom
     box = f"{-w - pad[0]:g} {-h - pad[1]:g} {2 * w + pad[0] + pad[2]:g} {2 * h + pad[1] + pad[3]:g}"
-    return f'<svg class="rink {name}" viewBox="{box}" role="group" aria-label="Teams by goal difference per game">{"".join(parts)}</svg>'
+    return f'<svg class="rink {name}" viewBox="{box}" role="group" aria-label="Teams on the ice, by {what}">{"".join(parts)}</svg>'
 
 
 # Games ---------------------------------------------------------------------
@@ -170,7 +185,8 @@ def games_table(games, records):
 # Pages ---------------------------------------------------------------------
 
 def page(filename, title, body, updated):
-    links = "".join(f'<a href="{href}"{" aria-current=page" if href == filename else ""}>{label}</a>' for label, href in NAV)
+    links = "".join(f'<a href="{href}"{" aria-current=page" if href == filename else ""}>{label}</a>' for label, href in NAV
+                    if href != "expected.html" or (ROOT / "data" / "results_vs_expected.json").exists())
     name = escape(SITE["name"])
     full = name if filename == "index.html" else f"{title} | {name}"
     robots = '<meta name="robots" content="noindex">' if SITE["hide_from_search"] else ""
@@ -186,14 +202,77 @@ def page(filename, title, body, updated):
 """, encoding="utf-8")
 
 
-def home(teams, cards, through):
-    best = max(teams, key=lambda t: t["diff"])
-    return f"""<section class="hero"><h1>Past the red line, you're outscoring people</h1>
-<p class="lede">Each marker is an NHL team, placed by goal difference per game. {escape(best["name"])} lead the league at {signed(best["diff"])} through {long_date(through)}.</p>
-{rink(teams)}{rink(teams, upright=True)}
+def rinks(teams, *args):
+    return rink(teams, *args) + rink(teams, *args, upright=True)
+
+
+def home(teams, cards, through, scored):
+    if scored:
+        title = "Past the red line, you're beating your numbers"
+        named = {t["abbr"]: t for t in teams}
+        ice, best = "", {}
+        for view in VIEWS:
+            table = [named[a] | {"diff": row["gap"]} for a, row in scored["views"][view]["season"].items()]
+            best[view] = max(table, key=lambda t: t["diff"])
+            what = "points percentage vs. expected"
+            ice += f'<div class="view" data-view="{view}">{rinks(table, 0.01, lambda v: share(v, True), what)}</div>'
+        lead = best["all"]
+        lede = (f'Each marker is an NHL team, placed by how far its points percentage sits above or below what its expected goals suggest. '
+                f'{escape(lead["name"])} are furthest above in all situations, at {share(lead["diff"], True)} through {long_date(scored["through"])}.')
+        ice = switch("view", VIEWS, "Expected goals from") + ice
+        more = '<p><a href="expected.html">See every team\'s numbers</a></p>'
+    else:
+        lead = max(teams, key=lambda t: t["diff"])
+        title, more = "Past the red line, you're outscoring people", ""
+        lede = (f'Each marker is an NHL team, placed by goal difference per game. {escape(lead["name"])} lead the league at '
+                f'{signed(lead["diff"])} through {long_date(through)}.')
+        ice = rinks(teams, 0.1, lambda v: signed(v, 2), "goals a game")
+    return f"""<section class="hero"><h1>{title}</h1>
+<p class="lede">{lede}</p>
+{ice}
 <p class="readout" aria-live="polite">Pick a team to see its record.</p>
-<p class="key"><span><i class="east"></i>Eastern Conference</span><span><i class="west"></i>Western Conference</span><span class="how">Stacking across the ice only keeps labels apart.</span></p></section>
+<p class="key"><span><i class="east"></i>Eastern Conference</span><span><i class="west"></i>Western Conference</span><span class="how">Stacking across the ice only keeps labels apart.</span></p>{more}</section>
 <section id="features"><h2>What's here and what's coming</h2><ul class="cards">{"".join(card_html(c) for c in cards)}</ul></section>"""
+
+
+def expected_page(teams, scored):
+    named = {t["abbr"]: t["name"] for t in teams}
+    head = [("Rank", 1), ("Team", 1), ("Games", 0), ("Points %", 0), ("Expected %", 0), ("Gap", 0), ("Change this week", 0),
+            ("xG for", 0), ("xG against", 1), ("Official points %", 0)]
+    tables = ""
+    for view, view_name in VIEWS.items():
+        for window, window_name in WINDOWS.items():
+            table = scored["views"][view][window]
+            weekly = window == "season" and any(row.get("change") is not None for row in table.values())
+            skip = set() if weekly else {6}
+            rows = ""
+            for rank, (abbr, row) in enumerate(sorted(table.items(), key=lambda item: -item[1]["gap"]), 1):
+                moved = row.get("change")
+                cells = [(rank, rank), None, (row["gp"], row["gp"]), (row["pct"], share(row["pct"])), (row["expected"], share(row["expected"])),
+                         (row["gap"], f'<b>{share(row["gap"], True)}</b>'), (moved or 0, "" if moved is None else share(moved, True)),
+                         (row["xgf"], f'{row["xgf"]:.2f}'), (row["xga"], f'{row["xga"]:.2f}'), (row["official"], share(row["official"]))]
+                rows += "<tr>" + team_cells([c for i, c in enumerate(cells) if i not in skip], named[abbr]) + "</tr>"
+            tables += (f'<section class="view" data-view="{view}" data-window="{window}"><h2>{window_name}, {view_name[0].lower() + view_name[1:]}</h2>'
+                       f'{sortable([h for i, h in enumerate(head) if i not in skip], rows)}</section>')
+    return f"""<h1>Results vs. expected</h1><p class="lede">Which teams have more points than their expected goals (xG) say they should, through {long_date(scored["through"])}.</p>
+<div class="switches">{switch("view", VIEWS, "Expected goals from")}{switch("window", WINDOWS, "Games counted")}</div>{tables}
+<section class="notes"><h2>How to read this</h2>
+<p><b>Expected %</b> is xG for² ÷ (xG for² + xG against²). <b>Points %</b> is the share of available points won, with a shootout counted as a tie: one point each.</p>
+<p><b>Gap</b> is points % minus expected %, adjusted so the league average is zero. A positive gap can come from goaltending, finishing, winning close games or luck, so it isn't the same as being good.</p>
+<p>The 5-on-5 view changes only the expected goals. Points always come from the whole game, so that gap also includes special teams, overtime and empty-net goals.</p>
+<p>xG totals are per game. Official points % is for reference and isn't used in the gap. Expected goals are from <a href="https://moneypuck.com">MoneyPuck.com</a>.</p></section>"""
+
+
+def sortable(head, rows):
+    cols = "".join(f"<th{' class=num' if i != 1 else ''}>" + (label if up is None else f'<button data-col="{i}" data-up="{up}">{label}</button>') + "</th>"
+                   for i, (label, up) in enumerate(head))
+    return f'<div class="scroll"><table class="teams"><thead><tr>{cols}</tr></thead><tbody>{rows}</tbody></table></div>'
+
+
+def team_cells(cells, name):
+    """Second cell is the team; the rest are (sort value or None, text)."""
+    return "".join(f'<th scope="row" data-v="{escape(name)}">{escape(name)}</th>' if i == 1 else
+                   f'<td class="num"{"" if cell[0] is None else f" data-v={cell[0]:.5f}"}>{cell[1]}</td>' for i, cell in enumerate(cells))
 
 
 def games_page(schedule, records):
@@ -208,19 +287,15 @@ def games_page(schedule, records):
 def teams_page(teams, through):
     head = [("Rank", 1), ("Team", 1), ("Games", 0), ("Record", None), ("Points", 0), ("Points %", 0),
             ("Goals for", 0), ("Goals against", 1), ("Difference", 0), ("Last 10", None)]
-    cols = "".join(f"<th{' class=num' if i != 1 else ''}>" + (label if up is None else f'<button data-col="{i}" data-up="{up}">{label}</button>') + "</th>"
-                   for i, (label, up) in enumerate(head))
     rows = ""
     for rank, t in enumerate(sorted(teams, key=lambda t: (-t["points_pct"], -t["diff"])), 1):
         cells = [(rank, rank), (None, None), (t["gp"], t["gp"]), (None, f'{t["w"]}-{t["l"]}-{t["ot"]}'), (t["points"], t["points"]),
                  (t["points_pct"], f'{t["points_pct"]:.3f}'), (t["gf"] / t["gp"], f'{t["gf"] / t["gp"]:.2f}'),
                  (t["ga"] / t["gp"], f'{t["ga"] / t["gp"]:.2f}'), (t["diff"], signed(t["diff"])), (None, t["last10"])]
-        tds = "".join(f'<th scope="row" data-v="{escape(t["name"])}">{escape(t["name"])}</th>' if i == 1 else
-                      f'<td class="num"{"" if v is None else f" data-v={v:.5f}"}>{text}</td>' for i, (v, text) in enumerate(cells))
-        rows += f'<tr id="{t["abbr"]}" data-conf="{t["conference"]}">{tds}</tr>'
+        rows += f'<tr id="{t["abbr"]}" data-conf="{t["conference"]}">{team_cells(cells, t["name"])}</tr>'
     return f"""<h1>Teams</h1><p class="lede">Ranked by share of available points won, through {long_date(through)}. Goals are per game.</p>
 <div class="filter" role="group" aria-label="Conference"><button data-conf="" aria-pressed="true">All</button><button data-conf="Eastern" aria-pressed="false">Eastern</button><button data-conf="Western" aria-pressed="false">Western</button></div>
-<div class="scroll"><table class="teams"><thead><tr>{cols}</tr></thead><tbody>{rows}</tbody></table></div>"""
+{sortable(head, rows)}"""
 
 
 def main():
@@ -230,16 +305,19 @@ def main():
         raise SystemExit("No team has played yet, so there is nothing to place on the rink")
     for team in teams:
         team["diff"] = (team["gf"] - team["ga"]) / team["gp"]
+    scored = load("results_vs_expected") if (ROOT / "data" / "results_vs_expected.json").exists() else None
     records = {t["abbr"]: f'{t["w"]}-{t["l"]}-{t["ot"]}' for t in teams}
 
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(ROOT / "static", OUT / "static")
     stamp = datetime.fromisoformat(schedule["fetched"])
     updated = f"Updated {long_date(schedule['today'])}, {stamp.hour % 12 or 12}:{stamp:%M} {stamp:%p} Eastern."
-    page("index.html", "Home", home(teams, cards, standings["through"]), updated)
+    page("index.html", "Home", home(teams, cards, standings["through"], scored), updated)
+    if scored:
+        page("expected.html", "Results vs. expected", expected_page(teams, scored), updated)
     page("games.html", "Games", games_page(schedule, records), updated)
     page("teams.html", "Teams", teams_page(teams, standings["through"]), updated)
-    print(f"Built {len(NAV)} pages and {len(cards)} feature cards in {OUT}")
+    print(f"Built {len(list(OUT.glob('*.html')))} pages and {len(cards)} feature cards in {OUT}")
 
 
 if __name__ == "__main__":

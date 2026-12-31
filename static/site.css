@@ -72,3 +72,9 @@ th[aria-sort] button { color: var(--navy); font-weight: 750; text-decoration: un
   .games .rec { display: block; } th, td { padding: 9px 8px; } .games .when { white-space: normal; }
 }
 @media (prefers-reduced-motion: no-preference) { .team circle { transition: fill .12s; } }
+
+[hidden] { display: none !important; }
+.switches { display: flex; flex-wrap: wrap; gap: 12px 20px; } .hero .filter { margin-bottom: 20px; }
+main > .view { margin-top: 28px; } .view .teams tbody th { font-weight: 550; }
+.notes p { max-width: 68ch; }
+@media (max-width: 640px) { .filter button { padding: 8px 12px; } header nav { flex-wrap: wrap; gap: 0 18px; } }

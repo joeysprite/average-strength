@@ -32,8 +32,8 @@ Card 03
 
 ## Done when
 
-- A hiring manager can follow the first screen without knowing hockey.
+- Someone new to hockey can follow the first screen.
 
 ## Decide first
 
-- Which code, if any, to share while the repository is private?
+- How much of the scoring code to walk through on the page?
