@@ -65,6 +65,7 @@ th[aria-sort] button { color: var(--navy); font-weight: 750; text-decoration: un
 
 @media (max-width: 640px) {
   header, main, footer { padding-inline: 16px; } main { padding-block-start: 16px; }
+  .formula { padding: 14px 8px; } .formula math { font-size: .98rem; }
   .rink.wide { display: none; } .rink.tall { display: block; } .scale { font-size: 18px; }
   .games .rec { display: block; } th, td { padding: 9px 8px; } .games .when { white-space: normal; }
 }
@@ -74,5 +75,7 @@ th[aria-sort] button { color: var(--navy); font-weight: 750; text-decoration: un
 .view .teams tbody th { font-weight: 550; }
 .switches { margin-bottom: 20px; } .after { max-width: 68ch; margin-top: 20px; }
 .jump { display: flex; flex-wrap: wrap; gap: 6px 24px; } .methods { max-width: 68ch; } .methods section { margin-top: 48px; scroll-margin-top: 16px; }
-.formula { background: var(--ice); border-left: 5px solid var(--blue); padding: 14px 18px; font-size: 1.15rem; font-weight: 650; }
+.formula { margin: 18px 0; padding: 18px 20px; background: var(--ice); overflow-x: auto; }
+.formula math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Noto Sans Math", math, serif; font-size: 1.35rem; } .formula mtext { font-family: Cambria, "STIX Two Text", Georgia, serif; }
+.methods h3 { margin-top: 32px; } .fine { color: var(--slate); font-size: .92rem; }
 @media (max-width: 640px) { .filter button { padding: 8px 12px; } header nav { flex-wrap: wrap; gap: 0 18px; } }

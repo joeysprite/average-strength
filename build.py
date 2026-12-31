@@ -254,33 +254,70 @@ def expected_table(table, named, season):
     return sortable([h for i, h in enumerate(head) if i not in skip], rows)
 
 
-def methods_page(scored):
+# Formulas are MathML, which browsers draw as proper stacked fractions.
+
+def formula(body):
+    return f'<div class="formula"><math display="block"><mrow>{body}</mrow></math></div>'
+
+
+def frac(top, bottom):
+    return f"<mfrac><mrow>{top}</mrow><mrow>{bottom}</mrow></mfrac>"
+
+
+def words(text):
+    return f"<mtext>{text}</mtext>"
+
+
+def squared(body):
+    return f"<msup>{body}<mn>2</mn></msup>"
+
+
+XGF2, XGA2 = (f"<msubsup><mi>xG</mi><mtext>{side}</mtext><mn>2</mn></msubsup>" for side in ("for", "against"))
+EQ, PLUS, MINUS = "<mo>=</mo>", "<mo>+</mo>", "<mo>\u2212</mo>"
+
+
+def methods_page(scored, names):
     example = ""
     if scored:
         abbr, row = max(scored["views"]["all"]["season"].items(), key=lambda item: item[1]["gap"])
         raw = row["pct"] - row["expected"]
-        example = (f'<p><b>Worked example.</b> {abbr} averages {row["xgf"]:.2f} xG for and {row["xga"]:.2f} against, so its expected share is {share(row["expected"])}. '
-                   f'It has earned {share(row["pct"])} of its available points. The difference is {share(raw, True)}. Subtracting the league average of {share(raw - row["gap"], True)} leaves a gap of {share(row["gap"], True)}.</p>')
+        num = lambda value: f"<mn>{value}</mn>"
+        league = raw - row["gap"]
+        f, a = f'{row["xgf"]:.2f}', f'{row["xga"]:.2f}'
+        example = (f'<h3>Worked example: {escape(names[abbr])}</h3><p>Through {long_date(scored["through"])}, in all situations, they average {f} xG for and {a} against per game.</p>'
+                   + formula(words("Expected share") + EQ + frac(squared(num(f)), squared(num(f)) + PLUS + squared(num(a))) + EQ + num(share(row["expected"])))
+                   + f'<p>They have earned {share(row["pct"])} of their available points. The league average difference is {share(league, True)}.</p>'
+                   + formula(words("Gap") + EQ + num(share(row["pct"])) + MINUS + num(share(row["expected"])) + (MINUS if league >= 0 else PLUS) + num(share(abs(league))) + EQ + num(share(row["gap"], True)))
+                   + '<p class="fine">Numbers are rounded, so the last digit can be off by one.</p>')
     return f"""<h1>Methods</h1><p class="lede">What each tab shows, where its numbers come from and what they can't tell you.</p>
-<nav class="jump" aria-label="On this page"><a href="#expected">Results vs. expected</a><a href="#games">Games</a><a href="#teams">Teams</a><a href="#updates">Updates</a></nav>
+<nav class="jump" aria-label="On this page"><a href="#expected">Results vs. expected</a><a href="#games">Games</a><a href="#teams">Teams</a><a href="#updates">Updates</a><a href="#name">Why \u201cAverage Strength\u201d?</a></nav>
 <div class="methods">
 <section id="expected"><h2>Results vs. expected</h2>
 <p><b>What it asks.</b> Has a team earned more or fewer points than the quality of its chances, for and against, would suggest?</p>
 <p><b>Expected goals (xG).</b> Each shot is given a probability of becoming a goal. A shot with a 10% chance counts as 0.10. Adding them up gives a team's xG. These come from MoneyPuck's model, not ours.</p>
 <p><b>Expected share.</b> We use the Pythagorean formula, which estimates how often a team should win from what it creates and allows:</p>
-<p class="formula">xG for\u00b2 \u00f7 (xG for\u00b2 + xG against\u00b2)</p>
-<p><b>Points percentage.</b> Points earned divided by points available. We count a shootout as a tie, one point each. Overtime results count as usual. Official points percentage has its own column and isn't used in the score.</p>
-<p><b>Gap.</b> Points percentage minus expected share, minus the league average of that difference. Overtime losses still earn a point, so without the last step most teams would look like they were beating expectations.</p>
+{formula(words("Expected share") + EQ + frac(XGF2, XGF2 + PLUS + XGA2))}
+<p><b>Points percentage.</b> A team can earn at most two points a game:</p>
+{formula(words("Points %") + EQ + frac(words("points earned"), "<mn>2</mn><mo>\u00d7</mo>" + words("games played")))}
+<p>We count a shootout as a tie, one point each. Overtime results count as usual. Official points percentage has its own column and isn't used in the score.</p>
+<p><b>Gap.</b> The difference between the two, compared with the league average of that difference:</p>
+{formula(words("Gap") + EQ + "<mrow><mo>(</mo>" + words("Points %") + MINUS + words("Expected share") + "<mo>)</mo></mrow>" + MINUS + words("league average"))}
+<p>Overtime losses still earn a point, so without the last step most teams would look like they were beating expectations.</p>
 {example}
 <p><b>The switches.</b> \u201c5-on-5 only\u201d changes the xG, not the points. Points always come from the whole game, so that gap also includes special teams, overtime and empty-net goals. The last 20 and last 10 games are each team's own most recent games.</p>
 <p><b>What it can't tell you.</b> A gap doesn't say why. Goaltending, finishing, close-game results and luck all end up in it. It isn't adjusted for schedule strength, and a 10-game gap can swing on a single result. It describes what has happened and isn't a forecast.</p>
+<p><b>How it held up in the past.</b> We checked the nine full 82-game seasons from 2015-16 to 2025-26, 282 team seasons in all, splitting each at game 41. A team's gap in the first half had a correlation of only .32 with its gap in the second half, so most of a gap tends to fade. On its own, expected share predicted second-half results about as well as the standings did (.56 against .59).</p>
 <p>The method comes from <a href="https://github.com/joeysprite/Sports-Analytics/blob/main/NHL/pythagorean%20expectation.ipynb">this notebook</a>, which also tests it on past seasons. The site's version is <a href="https://github.com/joeysprite/average-strength/blob/main/scripts/results_vs_expected.py">here</a>.</p></section>
 <section id="games"><h2>Games</h2>
 <p>Final scores from the NHL's schedule for the seven days before the last update. Records are current, not as of each game. Nothing on this tab is estimated.</p></section>
 <section id="teams"><h2>Teams</h2>
 <p>The NHL's own standings, ranked by official points percentage. Shootout wins count as wins here, so the order can differ from Results vs. expected. Goals for and against are the NHL's totals divided by games played. They aren't adjusted for opponents.</p></section>
 <section id="updates"><h2>Updates</h2>
-<p>Scores and standings refresh each Monday morning. Expected goals are added by hand once a week, because MoneyPuck asks for permission before automated downloads. The two can be a few days apart, so each tab shows its own date.</p></section></div>"""
+<p>Scores and standings refresh each Monday morning. Expected goals are added by hand once a week, because MoneyPuck asks for permission before automated downloads. The two can be a few days apart, so each tab shows its own date.</p></section>
+<section id="name"><h2>Why \u201cAverage Strength\u201d?</h2>
+<p>The site is run by a guy named Joe who says he's average at everything. An average Joe, in other words.</p>
+<p>The name fits the numbers too. The league average is the yardstick for our main metric: zero means a team is getting about the results you'd expect, and everything else is measured from there.</p>
+<p>It's also a play on \u201ceven strength,\u201d hockey's term for when both teams have the same number of skaters on the ice.</p></section></div>"""
 
 
 def sortable(head, rows):
@@ -334,7 +371,7 @@ def main():
     updated = f"Updated {long_date(schedule['today'])}, {stamp.hour % 12 or 12}:{stamp:%M} {stamp:%p} Eastern."
     page("index.html", "Results vs. expected", home(teams, cards, scored), updated)
     page("games.html", "Games", games_page(schedule, records), updated)
-    page("methods.html", "Methods", methods_page(scored), updated)
+    page("methods.html", "Methods", methods_page(scored, {t["abbr"]: t["name"] for t in teams}), updated)
     page("teams.html", "Teams", teams_page(teams, standings["through"]), updated)
     print(f"Built {len(list(OUT.glob('*.html')))} pages and {len(cards)} feature cards in {OUT}")
 

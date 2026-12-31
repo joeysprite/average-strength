@@ -1,6 +1,7 @@
 ---
 title: Results vs. expected
-status: next
+status: live
+page: index.html
 summary: Which teams have more points than their expected goals say they should, updated weekly.
 ---
 
@@ -37,8 +38,8 @@ Nothing.
 
 1. Done: `scripts/results_vs_expected.py`, checked against the notebook's code on invented games.
 2. Done: the home page, with the toggle, three windows, rink and table. Numbers appear once real data is added.
-3. Run it on the real file and compare with the notebook.
-4. Set this card to live, with `page: index.html`.
+3. Done: run on the real file through December 29, 2026. All 32 teams match the notebook in every view.
+4. Done: card set to live.
 5. Add the column to the Teams page.
 6. Ask MoneyPuck for permission to automate the weekly download.
 

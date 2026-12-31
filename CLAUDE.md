@@ -9,5 +9,6 @@
 - Public data only, nothing from work. No automated MoneyPuck downloads without its permission.
 - Results vs. expected (xG Pythagorean) is the home page. Goal difference is not a headline metric.
 - Every tab needs a section on the Methods page before it ships.
+- Never use the ÷ sign. Write formulas with the `formula` helpers in `build.py`, as stacked fractions.
 - Never show a model number without a test against a simple baseline.
 - Before committing: `python build.py`. Colors and type live in `static/site.css`, the name in `site.toml`.
