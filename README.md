@@ -48,13 +48,7 @@ Copy `features/_template.md` to a numbered file and fill it in. The title, statu
 
 ## Publish
 
-Publishing is off until these are set. GitHub Pages needs this repository to be public, or a GitHub Pro account.
-
-1. Settings > Pages > Source: **GitHub Actions**
-2. Settings > Secrets and variables > Actions > Variables: add `PUBLISH` with the value `true`
-3. Actions > Build and publish > Run workflow
-
-It then republishes on every push and each Monday morning. The site is hidden from search engines until `hide_from_search` is `false`.
+Every push to `main` rebuilds and publishes the site at https://joeysprite.github.io/average-strength/. It also refreshes NHL results each Monday morning. The site is hidden from search engines until `hide_from_search` in `site.toml` is `false`.
 
 ## Credits
 
