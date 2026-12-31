@@ -83,7 +83,10 @@ def card_html(card):
 # The rink ------------------------------------------------------------------
 # Drawn to scale at 5 units per foot: 200 x 85 ft, blue lines 25 ft from center.
 
-FT, DOT = 5, 19
+FT, DOT = 5, 23  # DOT: half the space each logo gets
+
+
+LOGO = 27  # half the height of a logo image, which has its own margin
 
 
 def place(teams, unit):
@@ -142,6 +145,7 @@ def rink(teams, unit, show, what, upright=False):
         note = f'{team["name"]}: {show(team["diff"])} {what}, {team["w"]}-{team["l"]}-{team["ot"]}'
         parts.append(f'<a class="team {team["conference"].lower()}" href="teams.html#{team["abbr"]}" aria-label="{escape(note)}" '
                      f'data-note="{escape(note)}"><circle cx="{x:.1f}" cy="{y:.1f}" r="{DOT}"/>'
+                     f'<image href="{escape(team["logo"])}" x="{x - 1.5 * LOGO:.1f}" y="{y - LOGO:.1f}" width="{3 * LOGO}" height="{2 * LOGO}" onerror="this.parentNode.classList.add(\'plain\')"/>'
                      f'<text x="{x:.1f}" y="{y + 4.5:.1f}" text-anchor="middle">{team["abbr"]}</text></a>')
     pad = (62, 8, 12, 8) if upright else (8, 8, 8, 40)  # left, top, right, bottom
     box = f"{-w - pad[0]:g} {-h - pad[1]:g} {2 * w + pad[0] + pad[2]:g} {2 * h + pad[1] + pad[3]:g}"
@@ -196,7 +200,7 @@ def page(filename, title, body, updated):
 <body><a class="skip" href="#main">Skip to content</a>
 <header><a class="brand" href="index.html"><span class="spot" aria-hidden="true"></span>{name}</a><nav aria-label="Main">{links}</nav></header>
 <main id="main">{body}</main>
-<footer><p>{updated}</p><p>Results from the NHL. Expected goals from <a href="https://moneypuck.com">MoneyPuck.com</a>. Not affiliated with or endorsed by the NHL or its teams.</p></footer>
+<footer><p>{updated}</p><p>Results from the NHL. Expected goals from <a href="https://moneypuck.com">MoneyPuck.com</a>. Team logos are trademarks of the NHL and its teams, shown to identify them. Not affiliated with or endorsed by either.</p></footer>
 <script src="static/site.js"></script></body></html>
 """, encoding="utf-8")
 
@@ -226,11 +230,11 @@ def home(teams, cards, scored):
                        f'{expected_table(table, named, window == "season")}</div>')
     top, row = max(scored["views"]["all"]["season"].items(), key=lambda item: item[1]["gap"])
     return f"""<section class="hero"><h1>{title}</h1>
-<p class="lede">Each marker is an NHL team, placed by its points percentage minus what its expected goals (xG) suggest. {escape(named[top]["name"])} are furthest above this season, at {share(row["gap"], True)} in all situations through {long_date(scored["through"])}.</p>
+<p class="lede">Each logo sits at its team's points percentage minus what its expected goals (xG) suggest. {escape(named[top]["name"])} are furthest above this season, at {share(row["gap"], True)} in all situations through {long_date(scored["through"])}.</p>
 <div class="switches">{switch("view", VIEWS, "Expected goals from")}{switch("window", WINDOWS, "Games counted")}</div>
 {ice}
 <p class="readout" aria-live="polite">Pick a team to see its number.</p>
-<p class="key"><span><i class="east"></i>Eastern Conference</span><span><i class="west"></i>Western Conference</span><span class="how">Stacking across the ice only keeps labels apart.</span></p></section>
+<p class="key">Only the distance from the red line matters. Teams are spread across the ice so their logos don't overlap.</p></section>
 <section>{tables}
 <p class="after">Zero is typical for the league. A positive gap can come from goaltending, finishing, close wins or luck, so it isn't the same as being good. <a href="methods.html">How this works</a></p></section>{coming}"""
 

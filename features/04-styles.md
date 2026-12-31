@@ -1,6 +1,6 @@
 ---
 title: Team styles
-status: next
+status: planned
 summary: How teams play, not how well: open or tight, physical or not, who shoots from distance.
 ---
 

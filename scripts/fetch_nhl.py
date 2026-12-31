@@ -22,7 +22,7 @@ def get(path):
 def clean_team(row):
     return {
         "abbr": row["teamAbbrev"]["default"], "name": row["teamName"]["default"],
-        "conference": row["conferenceName"], "division": row["divisionName"],
+        "logo": row["teamLogo"], "conference": row["conferenceName"], "division": row["divisionName"],
         "gp": row["gamesPlayed"], "w": row["wins"], "l": row["losses"], "ot": row["otLosses"],
         "points": row["points"], "points_pct": row["pointPctg"],
         "gf": row["goalFor"], "ga": row["goalAgainst"],

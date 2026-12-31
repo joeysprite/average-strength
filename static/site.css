@@ -35,15 +35,12 @@ footer { border-top: 1px solid var(--rule); padding-block: 20px 40px; color: var
 .goal { stroke: var(--red); stroke-width: 1.5; } .crease { fill: var(--crease); }
 .ring { fill: none; stroke: var(--red); stroke-width: 2; opacity: .3; } .ring.center { stroke: var(--blue); } .mark { fill: var(--red); opacity: .3; }
 .scale { font-size: 17px; font-weight: 600; fill: var(--navy); }
-.team { cursor: pointer; outline: none; } .team circle { stroke: var(--navy); stroke-width: 2.5; }
-.team text { font-size: 12.5px; font-weight: 750; font-stretch: 88%; pointer-events: none; }
-.eastern circle { fill: var(--navy); } .eastern text { fill: #fff; } .western circle { fill: #fff; } .western text { fill: var(--navy); }
-.team:is(:hover, :focus-visible) circle { fill: var(--red); stroke: var(--red); } .team:is(:hover, :focus-visible) text { fill: #fff; }
-.team:focus-visible circle { stroke: var(--blue); stroke-width: 5; }
+.team { cursor: pointer; outline: none; } .team circle { fill: transparent; stroke: none; }
+.team text { display: none; font-size: 12.5px; font-weight: 750; font-stretch: 88%; fill: var(--navy); pointer-events: none; }
+.team:is(:hover, :focus-visible) circle { fill: var(--crease); stroke: var(--navy); stroke-width: 2.5; }
+.team.plain circle { fill: #fff; stroke: var(--navy); stroke-width: 2.5; } .team.plain text { display: block; } .team.plain image { display: none; }
 .readout { min-height: 1.5em; margin: 14px 0 4px; font-weight: 650; }
-.key { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; color: var(--slate); font-size: .92rem; } .key span { display: flex; align-items: center; gap: 8px; }
-.key i { width: 14px; height: 14px; border: 2px solid var(--navy); border-radius: 50%; background: #fff; } .key .east { background: var(--navy); }
-
+.key { margin: 0; color: var(--slate); font-size: .92rem; }
 .scroll { overflow-x: auto; margin-top: 16px; background: var(--ice); border-top: 3px solid var(--navy); }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--rule); white-space: nowrap; }
@@ -68,10 +65,9 @@ th[aria-sort] button { color: var(--navy); font-weight: 750; text-decoration: un
 
 @media (max-width: 640px) {
   header, main, footer { padding-inline: 16px; } main { padding-block-start: 16px; }
-  .rink.wide { display: none; } .rink.tall { display: block; } .team text { font-size: 14px; } .scale { font-size: 18px; }
+  .rink.wide { display: none; } .rink.tall { display: block; } .scale { font-size: 18px; }
   .games .rec { display: block; } th, td { padding: 9px 8px; } .games .when { white-space: normal; }
 }
-@media (prefers-reduced-motion: no-preference) { .team circle { transition: fill .12s; } }
 
 [hidden] { display: none !important; }
 .switches { display: flex; flex-wrap: wrap; gap: 12px 20px; }

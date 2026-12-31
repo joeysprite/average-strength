@@ -5,7 +5,7 @@
 - Work from the cards in `features/`, one at a time. Read the whole card and settle "Decide first" with Joe before coding. When it ships, set `status: live` and add `page:`.
 - Only a card's top block reaches the site. The rest is private planning.
 - hoop2vec.net is a model for how the site works. Don't copy its code, text, charts or look.
-- No team or league logos. Use names and abbreviations.
+- Team logos are linked from the NHL's site (`logo` in the standings data). Don't save copies in the repo. If one fails to load, the abbreviation shows.
 - Public data only, nothing from work. No automated MoneyPuck downloads without its permission.
 - Results vs. expected (xG Pythagorean) is the home page. Goal difference is not a headline metric.
 - Every tab needs a section on the Methods page before it ships.
