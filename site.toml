@@ -1,0 +1,5 @@
+# Change the site's name and wording here. Everything else picks it up.
+name = "Even Strength"
+tagline = "Hockey ratings and forecasts, with the work shown."
+description = "NHL team results, schedules and, as each piece is built, ratings and forecasts."
+hide_from_search = true   # set to false at launch

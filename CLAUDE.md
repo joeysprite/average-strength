@@ -1,0 +1,10 @@
+# Hockey analytics site
+
+- Joe is new to git. Explain git steps in plain words and show changes before pushing.
+- Work from the cards in `features/`, one at a time. Read the whole card and settle "Decide first" with Joe before coding. When it ships, set `status: live` and add `page:`.
+- Only a card's top block reaches the site. The rest is private planning.
+- hoop2vec.net is a model for how the site works. Don't copy its code, text, charts or look.
+- No team or league logos. Use names and abbreviations.
+- Public data only, nothing from work. No automated MoneyPuck downloads without its permission.
+- Never show a model number without a test against a simple baseline.
+- Before committing: `python build.py`. Colors and type live in `static/site.css`, the name in `site.toml`.
