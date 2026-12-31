@@ -301,7 +301,7 @@ def methods_page(scored, names):
 {formula(words("Points %") + EQ + frac(words("points earned"), "<mn>2</mn><mo>\u00d7</mo>" + words("games played")))}
 <p>We count a shootout as a tie, one point each. Overtime results count as usual. Official points percentage has its own column and isn't used in the score.</p>
 <p><b>Gap.</b> The difference between the two, compared with the league average of that difference:</p>
-{formula(words("Gap") + EQ + "<mrow><mo>(</mo>" + words("Points %") + MINUS + words("Expected share") + "<mo>)</mo></mrow>" + MINUS + words("league average"))}
+{formula(words("Gap") + EQ + words("Points %") + MINUS + words("Expected share") + MINUS + words("league average"))}
 <p>Overtime losses still earn a point, so without the last step most teams would look like they were beating expectations.</p>
 {example}
 <p><b>The switches.</b> \u201c5-on-5 only\u201d changes the xG, not the points. Points always come from the whole game, so that gap also includes special teams, overtime and empty-net goals. The last 20 and last 10 games are each team's own most recent games.</p>
