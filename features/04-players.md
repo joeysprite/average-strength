@@ -25,7 +25,7 @@ A filterable table of impact, value, offense, defense and box-score stats.
 
 ## Depends on
 
-Shift data. The largest build here.
+Card 03. Next after it, on hold until then. The impact model also needs shift data.
 
 ## Steps
 
@@ -39,4 +39,4 @@ Shift data. The largest build here.
 
 ## Decide first
 
-- Is the impact model worth it before cards 03 to 07 are finished?
+- Is the impact model worth it before the rates table has been live for a while?

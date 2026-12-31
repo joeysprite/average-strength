@@ -20,11 +20,11 @@ Two team pickers, projected score, side-by-side stats, a series forecast and a c
 
 ## Data
 
-- Output of cards 03 to 05.
+- Output of Power ratings, Game forecasts and Goalies.
 
 ## Depends on
 
-Card 04
+Game forecasts
 
 ## Steps
 

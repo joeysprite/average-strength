@@ -1,7 +1,7 @@
 ---
 title: Games
 status: live
-summary: Results and the week ahead, one day at a time.
+summary: Results from the past week, one day at a time.
 page: games.html
 ---
 
@@ -15,8 +15,8 @@ A strip of dates over one row per game, with projected score, spread and win cha
 
 ## Our hockey version
 
-- Live now with times, scores and records only.
-- Forecast columns arrive with card 04.
+- Live now with scores and records, updated weekly.
+- No forecast columns for now.
 
 ## Data
 
@@ -29,7 +29,7 @@ Nothing
 ## Steps
 
 1. Built: date strip, results, overtime and shootout labels.
-2. Later: link each game to its matchup page.
+2. Later: show each game's xG next to its score.
 
 ## Done when
 
@@ -37,4 +37,4 @@ Nothing
 
 ## Decide first
 
-- Should times follow the visitor's time zone instead of Eastern?
+- Is a results page worth keeping in the menu once Results vs. expected is live?

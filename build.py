@@ -186,25 +186,23 @@ def page(filename, title, body, updated):
 """, encoding="utf-8")
 
 
-def home(teams, schedule, cards, through, records):
+def home(teams, cards, through):
     best = max(teams, key=lambda t: t["diff"])
-    today = next((d for d in schedule["days"] if d["date"] == schedule["today"]), {"games": []})
     return f"""<section class="hero"><h1>Past the red line, you're outscoring people</h1>
 <p class="lede">Each marker is an NHL team, placed by goal difference per game. {escape(best["name"])} lead the league at {signed(best["diff"])} through {long_date(through)}.</p>
 {rink(teams)}{rink(teams, upright=True)}
 <p class="readout" aria-live="polite">Pick a team to see its record.</p>
 <p class="key"><span><i class="east"></i>Eastern Conference</span><span><i class="west"></i>Western Conference</span><span class="how">Stacking across the ice only keeps labels apart.</span></p></section>
-<section><div class="head"><h2>Games on {long_date(schedule["today"])}</h2><a href="games.html">All games</a></div>{games_table(today["games"], records)}</section>
 <section id="features"><h2>What's here and what's coming</h2><ul class="cards">{"".join(card_html(c) for c in cards)}</ul></section>"""
 
 
 def games_page(schedule, records):
     tabs, panels = [], []
     for day in schedule["days"]:
-        when, now = date.fromisoformat(day["date"]), day["date"] == schedule["today"]
+        when, now = date.fromisoformat(day["date"]), day is schedule["days"][-1]
         tabs.append(f'<a href="#d{day["date"]}"{" aria-current=date" if now else ""}><span>{when:%a}</span>{when:%b} {when.day}</a>')
         panels.append(f'<section class="day" id="d{day["date"]}"><h2>{when:%A}, {when:%B} {when.day}</h2>{games_table(day["games"], records)}</section>')
-    return f'<h1>Games</h1><p class="lede">Results and the week ahead. All times are Eastern.</p><nav class="days" aria-label="Choose a date">{"".join(tabs)}</nav>{"".join(panels)}'
+    return f'<h1>Games</h1><p class="lede">Results from the past week and current team records.</p><nav class="days" aria-label="Choose a date">{"".join(tabs)}</nav>{"".join(panels)}'
 
 
 def teams_page(teams, through):
@@ -238,7 +236,7 @@ def main():
     shutil.copytree(ROOT / "static", OUT / "static")
     stamp = datetime.fromisoformat(schedule["fetched"])
     updated = f"Updated {long_date(schedule['today'])}, {stamp.hour % 12 or 12}:{stamp:%M} {stamp:%p} Eastern."
-    page("index.html", "Home", home(teams, schedule, cards, standings["through"], records), updated)
+    page("index.html", "Home", home(teams, cards, standings["through"]), updated)
     page("games.html", "Games", games_page(schedule, records), updated)
     page("teams.html", "Teams", teams_page(teams, standings["through"]), updated)
     print(f"Built {len(NAV)} pages and {len(cards)} feature cards in {OUT}")

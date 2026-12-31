@@ -1,6 +1,6 @@
 ---
 title: Power ratings
-status: next
+status: planned
 summary: How many goals better than an average team, adjusted for schedule.
 ---
 

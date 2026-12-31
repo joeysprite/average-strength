@@ -14,7 +14,7 @@ Simulated seasons giving title odds.
 
 ## Our hockey version
 
-- Simulate remaining games with card 04, including overtime points.
+- Simulate remaining games with Game forecasts, including overtime points.
 - Apply the NHL's division and wild-card format and tiebreakers.
 
 ## Data
@@ -23,7 +23,7 @@ Simulated seasons giving title odds.
 
 ## Depends on
 
-Card 04
+Game forecasts
 
 ## Steps
 

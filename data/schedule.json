@@ -1,7 +1,331 @@
 {
  "today": "2026-12-31",
- "fetched": "2026-12-31T11:48-05:00",
+ "fetched": "2026-12-31T12:13-05:00",
  "days": [
+  {
+   "date": "2026-12-24",
+   "games": []
+  },
+  {
+   "date": "2026-12-25",
+   "games": []
+  },
+  {
+   "date": "2026-12-26",
+   "games": [
+    {
+     "id": 2026020601,
+     "start": "2026-12-26T23:00:00Z",
+     "state": "OFF",
+     "schedule_state": "OK",
+     "ending": "REG",
+     "away": {
+      "abbr": "TBL",
+      "name": "Lightning",
+      "score": 1
+     },
+     "home": {
+      "abbr": "FLA",
+      "name": "Panthers",
+      "score": 4
+     }
+    },
+    {
+     "id": 2026020602,
+     "start": "2026-12-27T00:00:00Z",
+     "state": "OFF",
+     "schedule_state": "OK",
+     "ending": "REG",
+     "away": {
+      "abbr": "NYI",
+      "name": "Islanders",
+      "score": 2
+     },
+     "home": {
+      "abbr": "BOS",
+      "name": "Bruins",
+      "score": 5
+     }
+    },
+    {
+     "id": 2026020603,
+     "start": "2026-12-27T00:00:00Z",
+     "state": "OFF",
+     "schedule_state": "OK",
+     "ending": "REG",
+     "away": {
+      "abbr": "NJD",
+      "name": "Devils",
+      "score": 1
+     },
+     "home": {
+      "abbr": "BUF",
+      "name": "Sabres",
+      "score": 5
+     }
+    },
+    {
+     "id": 2026020604,
+     "start": "2026-12-27T00:00:00Z",
+     "state": "OFF",
+     "schedule_state": "OK",
+     "ending": "OT",
+     "away": {
+      "abbr": "TOR",
+      "name": "Maple Leafs",
+      "score": 2
+     },
+     "home": {
+      "abbr": "MTL",
+      "name": "Canadiens",
+      "score": 3
+     }
+    },
+    {
+     "id": 2026020606,
+     "start": "2026-12-27T00:00:00Z",
+     "state": "OFF",
+     "schedule_state": "OK",
+     "ending": "REG",
+     "away": {
+      "abbr": "PIT",
+      "name": "Penguins",
+      "score": 2
+     },
+     "home": {
+      "abbr": "CAR",
+      "name": "Hurricanes",
+      "score": 8
+     }
+    },
+    {
+     "id": 2026020607,
+     "start": "2026-12-27T00:00:00Z",
+     "state": "OFF",
+     "schedule_state": "OK",
+     "ending": "REG",
+     "away": {
+      "abbr": "DET",
+      "name": "Red Wings",
+      "score": 1
+     },
+     "home": {
+      "abbr": "NSH",
+      "name": "Predators",
+      "score": 3
+     }
+    },
+    {
+     "id": 2026020608,
+     "start": "2026-12-27T00:00:00Z",
+     "state": "OFF",
+     "schedule_state": "OK",
+     "ending": "REG",
+     "away": {
+      "abbr": "WPG",
+      "name": "Jets",
+      "score": 3
+     },
+     "home": {
+      "abbr": "MIN",
+      "name": "Wild",
+      "score": 2
+     }
+    },
+    {
+     "id": 2026020605,
+     "start": "2026-12-27T01:00:00Z",
+     "state": "OFF",
+     "schedule_state": "OK",
+     "ending": "REG",
+     "away": {
+      "abbr": "CBJ",
+      "name": "Blue Jackets",
+      "score": 4
+     },
+     "home": {
+      "abbr": "WSH",
+      "name": "Capitals",
+      "score": 6
+     }
+    },
+    {
+     "id": 2026020609,
+     "start": "2026-12-27T03:00:00Z",
+     "state": "OFF",
+     "schedule_state": "OK",
+     "ending": "REG",
+     "away": {
+      "abbr": "VAN",
+      "name": "Canucks",
+      "score": 1
+     },
+     "home": {
+      "abbr": "CGY",
+      "name": "Flames",
+      "score": 2
+     }
+    },
+    {
+     "id": 2026020610,
+     "start": "2026-12-27T03:00:00Z",
+     "state": "OFF",
+     "schedule_state": "OK",
+     "ending": "REG",
+     "away": {
+      "abbr": "UTA",
+      "name": "Mammoth",
+      "score": 0
+     },
+     "home": {
+      "abbr": "LAK",
+      "name": "Kings",
+      "score": 4
+     }
+    },
+    {
+     "id": 2026020611,
+     "start": "2026-12-27T03:00:00Z",
+     "state": "OFF",
+     "schedule_state": "OK",
+     "ending": "SO",
+     "away": {
+      "abbr": "VGK",
+      "name": "Golden Knights",
+      "score": 3
+     },
+     "home": {
+      "abbr": "SJS",
+      "name": "Sharks",
+      "score": 4
+     }
+    }
+   ]
+  },
+  {
+   "date": "2026-12-27",
+   "games": [
+    {
+     "id": 2026020612,
+     "start": "2026-12-27T20:00:00Z",
+     "state": "OFF",
+     "schedule_state": "OK",
+     "ending": "REG",
+     "away": {
+      "abbr": "PHI",
+      "name": "Flyers",
+      "score": 1
+     },
+     "home": {
+      "abbr": "CHI",
+      "name": "Blackhawks",
+      "score": 3
+     }
+    },
+    {
+     "id": 2026020614,
+     "start": "2026-12-27T22:00:00Z",
+     "state": "OFF",
+     "schedule_state": "OK",
+     "ending": "REG",
+     "away": {
+      "abbr": "NYR",
+      "name": "Rangers",
+      "score": 4
+     },
+     "home": {
+      "abbr": "STL",
+      "name": "Blues",
+      "score": 2
+     }
+    },
+    {
+     "id": 2026020613,
+     "start": "2026-12-27T23:00:00Z",
+     "state": "OFF",
+     "schedule_state": "OK",
+     "ending": "OT",
+     "away": {
+      "abbr": "EDM",
+      "name": "Oilers",
+      "score": 4
+     },
+     "home": {
+      "abbr": "CBJ",
+      "name": "Blue Jackets",
+      "score": 3
+     }
+    },
+    {
+     "id": 2026020615,
+     "start": "2026-12-28T00:00:00Z",
+     "state": "OFF",
+     "schedule_state": "OK",
+     "ending": "OT",
+     "away": {
+      "abbr": "DAL",
+      "name": "Stars",
+      "score": 2
+     },
+     "home": {
+      "abbr": "MTL",
+      "name": "Canadiens",
+      "score": 3
+     }
+    },
+    {
+     "id": 2026020616,
+     "start": "2026-12-28T00:00:00Z",
+     "state": "OFF",
+     "schedule_state": "OK",
+     "ending": "REG",
+     "away": {
+      "abbr": "BOS",
+      "name": "Bruins",
+      "score": 4
+     },
+     "home": {
+      "abbr": "NJD",
+      "name": "Devils",
+      "score": 1
+     }
+    },
+    {
+     "id": 2026020617,
+     "start": "2026-12-28T00:00:00Z",
+     "state": "OFF",
+     "schedule_state": "OK",
+     "ending": "REG",
+     "away": {
+      "abbr": "OTT",
+      "name": "Senators",
+      "score": 1
+     },
+     "home": {
+      "abbr": "NYI",
+      "name": "Islanders",
+      "score": 2
+     }
+    },
+    {
+     "id": 2026020618,
+     "start": "2026-12-28T01:00:00Z",
+     "state": "OFF",
+     "schedule_state": "OK",
+     "ending": "REG",
+     "away": {
+      "abbr": "COL",
+      "name": "Avalanche",
+      "score": 3
+     },
+     "home": {
+      "abbr": "ANA",
+      "name": "Ducks",
+      "score": 4
+     }
+    }
+   ]
+  },
   {
    "date": "2026-12-28",
    "games": [
@@ -404,1472 +728,6 @@
       "abbr": "LAK",
       "name": "Kings",
       "score": 3
-     }
-    }
-   ]
-  },
-  {
-   "date": "2026-12-31",
-   "games": [
-    {
-     "id": 2026020642,
-     "start": "2026-12-31T19:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "PIT",
-      "name": "Penguins",
-      "score": null
-     },
-     "home": {
-      "abbr": "OTT",
-      "name": "Senators",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020643,
-     "start": "2026-12-31T19:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "CAR",
-      "name": "Hurricanes",
-      "score": null
-     },
-     "home": {
-      "abbr": "DET",
-      "name": "Red Wings",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020644,
-     "start": "2026-12-31T19:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "MTL",
-      "name": "Canadiens",
-      "score": null
-     },
-     "home": {
-      "abbr": "TBL",
-      "name": "Lightning",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020645,
-     "start": "2026-12-31T19:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "WSH",
-      "name": "Capitals",
-      "score": null
-     },
-     "home": {
-      "abbr": "CBJ",
-      "name": "Blue Jackets",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020646,
-     "start": "2026-12-31T20:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "STL",
-      "name": "Blues",
-      "score": null
-     },
-     "home": {
-      "abbr": "VGK",
-      "name": "Golden Knights",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020647,
-     "start": "2026-12-31T23:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "COL",
-      "name": "Avalanche",
-      "score": null
-     },
-     "home": {
-      "abbr": "UTA",
-      "name": "Mammoth",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020648,
-     "start": "2027-01-01T01:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "WPG",
-      "name": "Jets",
-      "score": null
-     },
-     "home": {
-      "abbr": "CGY",
-      "name": "Flames",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020649,
-     "start": "2027-01-01T02:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "NYR",
-      "name": "Rangers",
-      "score": null
-     },
-     "home": {
-      "abbr": "DAL",
-      "name": "Stars",
-      "score": null
-     }
-    }
-   ]
-  },
-  {
-   "date": "2027-01-01",
-   "games": [
-    {
-     "id": 2026020650,
-     "start": "2027-01-01T19:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "FLA",
-      "name": "Panthers",
-      "score": null
-     },
-     "home": {
-      "abbr": "NSH",
-      "name": "Predators",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020651,
-     "start": "2027-01-01T20:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "BOS",
-      "name": "Bruins",
-      "score": null
-     },
-     "home": {
-      "abbr": "CHI",
-      "name": "Blackhawks",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020652,
-     "start": "2027-01-01T21:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "NJD",
-      "name": "Devils",
-      "score": null
-     },
-     "home": {
-      "abbr": "ANA",
-      "name": "Ducks",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020653,
-     "start": "2027-01-01T21:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "PHI",
-      "name": "Flyers",
-      "score": null
-     },
-     "home": {
-      "abbr": "SJS",
-      "name": "Sharks",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020654,
-     "start": "2027-01-01T23:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "MIN",
-      "name": "Wild",
-      "score": null
-     },
-     "home": {
-      "abbr": "PIT",
-      "name": "Penguins",
-      "score": null
-     }
-    }
-   ]
-  },
-  {
-   "date": "2027-01-02",
-   "games": [
-    {
-     "id": 2026020656,
-     "start": "2027-01-02T18:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "MTL",
-      "name": "Canadiens",
-      "score": null
-     },
-     "home": {
-      "abbr": "FLA",
-      "name": "Panthers",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020655,
-     "start": "2027-01-02T20:30:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "EDM",
-      "name": "Oilers",
-      "score": null
-     },
-     "home": {
-      "abbr": "DET",
-      "name": "Red Wings",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020657,
-     "start": "2027-01-03T00:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "BUF",
-      "name": "Sabres",
-      "score": null
-     },
-     "home": {
-      "abbr": "TBL",
-      "name": "Lightning",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020658,
-     "start": "2027-01-03T00:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "OTT",
-      "name": "Senators",
-      "score": null
-     },
-     "home": {
-      "abbr": "WSH",
-      "name": "Capitals",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020659,
-     "start": "2027-01-03T00:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "NSH",
-      "name": "Predators",
-      "score": null
-     },
-     "home": {
-      "abbr": "CAR",
-      "name": "Hurricanes",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020660,
-     "start": "2027-01-03T00:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "BOS",
-      "name": "Bruins",
-      "score": null
-     },
-     "home": {
-      "abbr": "CBJ",
-      "name": "Blue Jackets",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020661,
-     "start": "2027-01-03T00:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "STL",
-      "name": "Blues",
-      "score": null
-     },
-     "home": {
-      "abbr": "MIN",
-      "name": "Wild",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020662,
-     "start": "2027-01-03T00:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "CGY",
-      "name": "Flames",
-      "score": null
-     },
-     "home": {
-      "abbr": "WPG",
-      "name": "Jets",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020663,
-     "start": "2027-01-03T00:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "TOR",
-      "name": "Maple Leafs",
-      "score": null
-     },
-     "home": {
-      "abbr": "SJS",
-      "name": "Sharks",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020664,
-     "start": "2027-01-03T01:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "CHI",
-      "name": "Blackhawks",
-      "score": null
-     },
-     "home": {
-      "abbr": "DAL",
-      "name": "Stars",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020665,
-     "start": "2027-01-03T02:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "NJD",
-      "name": "Devils",
-      "score": null
-     },
-     "home": {
-      "abbr": "LAK",
-      "name": "Kings",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020666,
-     "start": "2027-01-03T03:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "VAN",
-      "name": "Canucks",
-      "score": null
-     },
-     "home": {
-      "abbr": "UTA",
-      "name": "Mammoth",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020667,
-     "start": "2027-01-03T03:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "COL",
-      "name": "Avalanche",
-      "score": null
-     },
-     "home": {
-      "abbr": "VGK",
-      "name": "Golden Knights",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020668,
-     "start": "2027-01-03T03:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "NYI",
-      "name": "Islanders",
-      "score": null
-     },
-     "home": {
-      "abbr": "SEA",
-      "name": "Kraken",
-      "score": null
-     }
-    }
-   ]
-  },
-  {
-   "date": "2027-01-03",
-   "games": [
-    {
-     "id": 2026020669,
-     "start": "2027-01-03T20:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "EDM",
-      "name": "Oilers",
-      "score": null
-     },
-     "home": {
-      "abbr": "PIT",
-      "name": "Penguins",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020670,
-     "start": "2027-01-03T23:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "CBJ",
-      "name": "Blue Jackets",
-      "score": null
-     },
-     "home": {
-      "abbr": "NYR",
-      "name": "Rangers",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020671,
-     "start": "2027-01-04T00:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "CGY",
-      "name": "Flames",
-      "score": null
-     },
-     "home": {
-      "abbr": "STL",
-      "name": "Blues",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020672,
-     "start": "2027-01-04T01:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "PHI",
-      "name": "Flyers",
-      "score": null
-     },
-     "home": {
-      "abbr": "ANA",
-      "name": "Ducks",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020673,
-     "start": "2027-01-04T01:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "VAN",
-      "name": "Canucks",
-      "score": null
-     },
-     "home": {
-      "abbr": "SEA",
-      "name": "Kraken",
-      "score": null
-     }
-    }
-   ]
-  },
-  {
-   "date": "2027-01-04",
-   "games": [
-    {
-     "id": 2026020674,
-     "start": "2027-01-05T00:30:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "WPG",
-      "name": "Jets",
-      "score": null
-     },
-     "home": {
-      "abbr": "BUF",
-      "name": "Sabres",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020675,
-     "start": "2027-01-05T00:30:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "CHI",
-      "name": "Blackhawks",
-      "score": null
-     },
-     "home": {
-      "abbr": "MTL",
-      "name": "Canadiens",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020676,
-     "start": "2027-01-05T00:30:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "TOR",
-      "name": "Maple Leafs",
-      "score": null
-     },
-     "home": {
-      "abbr": "WSH",
-      "name": "Capitals",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020677,
-     "start": "2027-01-05T01:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "DET",
-      "name": "Red Wings",
-      "score": null
-     },
-     "home": {
-      "abbr": "DAL",
-      "name": "Stars",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020678,
-     "start": "2027-01-05T02:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "VGK",
-      "name": "Golden Knights",
-      "score": null
-     },
-     "home": {
-      "abbr": "COL",
-      "name": "Avalanche",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020679,
-     "start": "2027-01-05T03:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "PHI",
-      "name": "Flyers",
-      "score": null
-     },
-     "home": {
-      "abbr": "LAK",
-      "name": "Kings",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020680,
-     "start": "2027-01-05T03:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "NJD",
-      "name": "Devils",
-      "score": null
-     },
-     "home": {
-      "abbr": "SJS",
-      "name": "Sharks",
-      "score": null
-     }
-    }
-   ]
-  },
-  {
-   "date": "2027-01-05",
-   "games": [
-    {
-     "id": 2026020681,
-     "start": "2027-01-06T00:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "STL",
-      "name": "Blues",
-      "score": null
-     },
-     "home": {
-      "abbr": "CAR",
-      "name": "Hurricanes",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020682,
-     "start": "2027-01-06T00:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "NYR",
-      "name": "Rangers",
-      "score": null
-     },
-     "home": {
-      "abbr": "CBJ",
-      "name": "Blue Jackets",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020683,
-     "start": "2027-01-06T00:30:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "BUF",
-      "name": "Sabres",
-      "score": null
-     },
-     "home": {
-      "abbr": "BOS",
-      "name": "Bruins",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020684,
-     "start": "2027-01-06T00:30:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "EDM",
-      "name": "Oilers",
-      "score": null
-     },
-     "home": {
-      "abbr": "NSH",
-      "name": "Predators",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020685,
-     "start": "2027-01-06T01:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "FLA",
-      "name": "Panthers",
-      "score": null
-     },
-     "home": {
-      "abbr": "CGY",
-      "name": "Flames",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020686,
-     "start": "2027-01-06T02:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "OTT",
-      "name": "Senators",
-      "score": null
-     },
-     "home": {
-      "abbr": "UTA",
-      "name": "Mammoth",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020687,
-     "start": "2027-01-06T02:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "NYI",
-      "name": "Islanders",
-      "score": null
-     },
-     "home": {
-      "abbr": "VAN",
-      "name": "Canucks",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020688,
-     "start": "2027-01-06T02:40:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "TBL",
-      "name": "Lightning",
-      "score": null
-     },
-     "home": {
-      "abbr": "SEA",
-      "name": "Kraken",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020689,
-     "start": "2027-01-06T03:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "MIN",
-      "name": "Wild",
-      "score": null
-     },
-     "home": {
-      "abbr": "ANA",
-      "name": "Ducks",
-      "score": null
-     }
-    }
-   ]
-  },
-  {
-   "date": "2027-01-06",
-   "games": [
-    {
-     "id": 2026020690,
-     "start": "2027-01-07T00:30:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "BOS",
-      "name": "Bruins",
-      "score": null
-     },
-     "home": {
-      "abbr": "MTL",
-      "name": "Canadiens",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020691,
-     "start": "2027-01-07T02:30:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "OTT",
-      "name": "Senators",
-      "score": null
-     },
-     "home": {
-      "abbr": "COL",
-      "name": "Avalanche",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020692,
-     "start": "2027-01-07T03:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "WSH",
-      "name": "Capitals",
-      "score": null
-     },
-     "home": {
-      "abbr": "LAK",
-      "name": "Kings",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020693,
-     "start": "2027-01-07T03:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "DAL",
-      "name": "Stars",
-      "score": null
-     },
-     "home": {
-      "abbr": "SJS",
-      "name": "Sharks",
-      "score": null
-     }
-    }
-   ]
-  },
-  {
-   "date": "2027-01-07",
-   "games": [
-    {
-     "id": 2026020694,
-     "start": "2027-01-08T00:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "UTA",
-      "name": "Mammoth",
-      "score": null
-     },
-     "home": {
-      "abbr": "DET",
-      "name": "Red Wings",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020695,
-     "start": "2027-01-08T00:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "CBJ",
-      "name": "Blue Jackets",
-      "score": null
-     },
-     "home": {
-      "abbr": "NJD",
-      "name": "Devils",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020696,
-     "start": "2027-01-08T00:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "CHI",
-      "name": "Blackhawks",
-      "score": null
-     },
-     "home": {
-      "abbr": "NYR",
-      "name": "Rangers",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020697,
-     "start": "2027-01-08T00:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "TOR",
-      "name": "Maple Leafs",
-      "score": null
-     },
-     "home": {
-      "abbr": "PHI",
-      "name": "Flyers",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020698,
-     "start": "2027-01-08T00:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "PIT",
-      "name": "Penguins",
-      "score": null
-     },
-     "home": {
-      "abbr": "CAR",
-      "name": "Hurricanes",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020699,
-     "start": "2027-01-08T00:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "NSH",
-      "name": "Predators",
-      "score": null
-     },
-     "home": {
-      "abbr": "WPG",
-      "name": "Jets",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020700,
-     "start": "2027-01-08T01:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "NYI",
-      "name": "Islanders",
-      "score": null
-     },
-     "home": {
-      "abbr": "CGY",
-      "name": "Flames",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020701,
-     "start": "2027-01-08T01:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "FLA",
-      "name": "Panthers",
-      "score": null
-     },
-     "home": {
-      "abbr": "EDM",
-      "name": "Oilers",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020702,
-     "start": "2027-01-08T02:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "TBL",
-      "name": "Lightning",
-      "score": null
-     },
-     "home": {
-      "abbr": "VAN",
-      "name": "Canucks",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020703,
-     "start": "2027-01-08T02:30:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "MIN",
-      "name": "Wild",
-      "score": null
-     },
-     "home": {
-      "abbr": "VGK",
-      "name": "Golden Knights",
-      "score": null
-     }
-    }
-   ]
-  },
-  {
-   "date": "2027-01-08",
-   "games": [
-    {
-     "id": 2026020704,
-     "start": "2027-01-09T00:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "BUF",
-      "name": "Sabres",
-      "score": null
-     },
-     "home": {
-      "abbr": "CBJ",
-      "name": "Blue Jackets",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020705,
-     "start": "2027-01-09T01:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "OTT",
-      "name": "Senators",
-      "score": null
-     },
-     "home": {
-      "abbr": "STL",
-      "name": "Blues",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020706,
-     "start": "2027-01-09T02:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "SEA",
-      "name": "Kraken",
-      "score": null
-     },
-     "home": {
-      "abbr": "COL",
-      "name": "Avalanche",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020707,
-     "start": "2027-01-09T03:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "DAL",
-      "name": "Stars",
-      "score": null
-     },
-     "home": {
-      "abbr": "ANA",
-      "name": "Ducks",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020708,
-     "start": "2027-01-09T03:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "WSH",
-      "name": "Capitals",
-      "score": null
-     },
-     "home": {
-      "abbr": "SJS",
-      "name": "Sharks",
-      "score": null
-     }
-    }
-   ]
-  },
-  {
-   "date": "2027-01-09",
-   "games": [
-    {
-     "id": 2026020709,
-     "start": "2027-01-09T17:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "CHI",
-      "name": "Blackhawks",
-      "score": null
-     },
-     "home": {
-      "abbr": "NJD",
-      "name": "Devils",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020710,
-     "start": "2027-01-09T20:30:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "TBL",
-      "name": "Lightning",
-      "score": null
-     },
-     "home": {
-      "abbr": "CGY",
-      "name": "Flames",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020711,
-     "start": "2027-01-09T20:30:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "NYI",
-      "name": "Islanders",
-      "score": null
-     },
-     "home": {
-      "abbr": "EDM",
-      "name": "Oilers",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020712,
-     "start": "2027-01-10T00:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "CAR",
-      "name": "Hurricanes",
-      "score": null
-     },
-     "home": {
-      "abbr": "BUF",
-      "name": "Sabres",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020713,
-     "start": "2027-01-10T00:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "PHI",
-      "name": "Flyers",
-      "score": null
-     },
-     "home": {
-      "abbr": "TOR",
-      "name": "Maple Leafs",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020714,
-     "start": "2027-01-10T00:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "PIT",
-      "name": "Penguins",
-      "score": null
-     },
-     "home": {
-      "abbr": "MTL",
-      "name": "Canadiens",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020715,
-     "start": "2027-01-10T00:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "BOS",
-      "name": "Bruins",
-      "score": null
-     },
-     "home": {
-      "abbr": "DET",
-      "name": "Red Wings",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020716,
-     "start": "2027-01-10T00:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "UTA",
-      "name": "Mammoth",
-      "score": null
-     },
-     "home": {
-      "abbr": "WPG",
-      "name": "Jets",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020717,
-     "start": "2027-01-10T01:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "NSH",
-      "name": "Predators",
-      "score": null
-     },
-     "home": {
-      "abbr": "MIN",
-      "name": "Wild",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020718,
-     "start": "2027-01-10T02:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "DAL",
-      "name": "Stars",
-      "score": null
-     },
-     "home": {
-      "abbr": "LAK",
-      "name": "Kings",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020719,
-     "start": "2027-01-10T03:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "FLA",
-      "name": "Panthers",
-      "score": null
-     },
-     "home": {
-      "abbr": "VAN",
-      "name": "Canucks",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020720,
-     "start": "2027-01-10T03:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "SEA",
-      "name": "Kraken",
-      "score": null
-     },
-     "home": {
-      "abbr": "VGK",
-      "name": "Golden Knights",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020721,
-     "start": "2027-01-10T03:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "NYR",
-      "name": "Rangers",
-      "score": null
-     },
-     "home": {
-      "abbr": "SJS",
-      "name": "Sharks",
-      "score": null
-     }
-    }
-   ]
-  },
-  {
-   "date": "2027-01-10",
-   "games": [
-    {
-     "id": 2026020724,
-     "start": "2027-01-10T20:30:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "WSH",
-      "name": "Capitals",
-      "score": null
-     },
-     "home": {
-      "abbr": "ANA",
-      "name": "Ducks",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020722,
-     "start": "2027-01-11T00:30:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "CHI",
-      "name": "Blackhawks",
-      "score": null
-     },
-     "home": {
-      "abbr": "PHI",
-      "name": "Flyers",
-      "score": null
-     }
-    },
-    {
-     "id": 2026020723,
-     "start": "2027-01-11T01:00:00Z",
-     "state": "FUT",
-     "schedule_state": "OK",
-     "ending": null,
-     "away": {
-      "abbr": "NSH",
-      "name": "Predators",
-      "score": null
-     },
-     "home": {
-      "abbr": "COL",
-      "name": "Avalanche",
-      "score": null
      }
     }
    ]

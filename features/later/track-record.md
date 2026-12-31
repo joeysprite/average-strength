@@ -19,11 +19,11 @@ A track record page, plus a separate simulated-bets page.
 
 ## Data
 
-- Our saved forecasts from card 04.
+- Our saved forecasts from Game forecasts.
 
 ## Depends on
 
-Card 04
+Game forecasts
 
 ## Steps
 

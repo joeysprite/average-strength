@@ -25,7 +25,7 @@ Projected score, spread and win chance, with the edge broken into strength, site
 
 ## Depends on
 
-Card 03. Card 05 improves it.
+Power ratings. Goalies improves it.
 
 ## Steps
 

@@ -1,4 +1,4 @@
-"""Save the NHL standings and a two-week schedule window to data/.
+"""Save the NHL standings and the past week's games to data/.
 
 Uses the NHL's own web feed. It is public but undocumented, so it can change
 without notice. If a download fails, the last saved files are left alone.
@@ -46,10 +46,10 @@ def main():
     raw = get("standings/now")["standings"]
     teams = [clean_team(row) for row in raw]
 
-    days, start = [], (now - timedelta(days=3)).date()
-    for week in range(2):
-        for day in get(f"schedule/{start + timedelta(days=7 * week)}")["gameWeek"]:
-            days.append({"date": day["date"], "games": [clean_game(g) for g in day["games"]]})
+    # The seven days ending yesterday, so every game is finished
+    start = (now - timedelta(days=7)).date()
+    week = get(f"schedule/{start}")["gameWeek"]
+    days = [{"date": day["date"], "games": [clean_game(g) for g in day["games"]]} for day in week]
 
     # Write only after every download worked
     DATA.mkdir(exist_ok=True)

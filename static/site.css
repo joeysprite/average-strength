@@ -44,7 +44,6 @@ footer { border-top: 1px solid var(--rule); padding-block: 20px 40px; color: var
 .key { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; color: var(--slate); font-size: .92rem; } .key span { display: flex; align-items: center; gap: 8px; }
 .key i { width: 14px; height: 14px; border: 2px solid var(--navy); border-radius: 50%; background: #fff; } .key .east { background: var(--navy); }
 
-.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 24px; }
 .scroll { overflow-x: auto; margin-top: 16px; background: var(--ice); border-top: 3px solid var(--navy); }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--rule); white-space: nowrap; }

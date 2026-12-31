@@ -16,7 +16,7 @@ A ratings table, with each team linking to its own page.
 ## Our hockey version
 
 - Live now with standings numbers only.
-- The rating column arrives with card 03.
+- The results vs. expected column arrives with card 03.
 - Individual team pages are not built.
 
 ## Data
@@ -30,7 +30,7 @@ Nothing
 ## Steps
 
 1. Built: sorting and conference filter.
-2. Next: one page per team, with its schedule and rating over time.
+2. Next: one page per team, with its schedule and results vs. expected over time.
 
 ## Done when
 
@@ -38,4 +38,4 @@ Nothing
 
 ## Decide first
 
-- What goes on a team page beyond schedule and rating?
+- What goes on a team page beyond schedule and results vs. expected?

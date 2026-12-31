@@ -20,7 +20,7 @@ No equivalent. This is where a hockey site can differ most.
 
 ## Data
 
-- Shot-level xG (same choice as card 03).
+- Shot-level xG (from the NHL's shot locations, or MoneyPuck with credit).
 - NHL web feed (free, undocumented, already connected).
 
 ## Depends on
@@ -40,4 +40,4 @@ An xG source
 
 ## Decide first
 
-- Lead with this instead of card 03, since the question is already yours?
+- Part of the player pages, or its own page?

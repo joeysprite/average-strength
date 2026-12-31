@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "23 10 * * *"   # each morning, after the late games finish
+    - cron: "23 10 * * 1"   # Monday mornings, after the weekend games finish
   workflow_dispatch:
 permissions:
   contents: read
