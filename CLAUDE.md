@@ -12,3 +12,4 @@
 - Never use the ÷ sign. Write formulas with the `formula` helpers in `build.py`, as stacked fractions.
 - Never show a model number without a test against a simple baseline.
 - Before committing: `python build.py`. Colors and type live in `static/site.css`, the name in `site.toml`.
+- Its own site with shared touches: fonts, background, menu and pills follow the portfolio's `custom.scss`. The rink and its red and blue are ours. Don't add the portfolio's teal.

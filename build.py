@@ -198,9 +198,9 @@ def page(filename, title, body, updated):
 <title>{full}</title><meta name="description" content="{escape(SITE["description"])}">{robots}
 <link rel="icon" href="static/icon.svg"><link rel="stylesheet" href="static/site.css"></head>
 <body><a class="skip" href="#main">Skip to content</a>
-<header><a class="brand" href="index.html"><span class="spot" aria-hidden="true"></span>{name}</a><nav aria-label="Main">{links}</nav></header>
+<div class="bar"><header><p class="names"><a class="owner" href="{escape(SITE["portfolio_url"])}">{escape(SITE["portfolio_name"])}</a><span aria-hidden="true">/</span><a class="brand" href="index.html">{name}</a></p><nav aria-label="Main">{links}</nav></header></div>
 <main id="main">{body}</main>
-<footer><p>{updated}</p><p>Results from the NHL. Expected goals from <a href="https://moneypuck.com">MoneyPuck.com</a>. Team logos are trademarks of the NHL and its teams, shown to identify them. Not affiliated with or endorsed by either.</p></footer>
+<footer><p>{updated} Part of <a href="{escape(SITE["portfolio_url"])}">{escape(SITE["portfolio_name"])}'s portfolio</a>.</p><p>Results from the NHL. Expected goals from <a href="https://moneypuck.com">MoneyPuck.com</a>. Team logos are trademarks of the NHL and its teams, shown to identify them. Not affiliated with or endorsed by either.</p></footer>
 <script src="static/site.js"></script></body></html>
 """, encoding="utf-8")
 

@@ -52,4 +52,4 @@ Every push to `main` rebuilds and publishes the site at https://joeysprite.githu
 
 ## Credits
 
-Results from the NHL's public web feed. Expected goals from [MoneyPuck.com](https://moneypuck.com). Not affiliated with or endorsed by the NHL or its teams. Typeface: Archivo, SIL Open Font License. Site structure inspired by [hoop2vec.net](https://hoop2vec.net).
+Results from the NHL's public web feed. Expected goals from [MoneyPuck.com](https://moneypuck.com). Not affiliated with or endorsed by the NHL or its teams. Typefaces: Source Sans 3 and Source Serif 4, SIL Open Font License. Site structure inspired by [hoop2vec.net](https://hoop2vec.net).

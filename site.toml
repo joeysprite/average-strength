@@ -2,4 +2,8 @@
 name = "Average Strength"
 tagline = "Which NHL teams are beating their numbers, updated weekly."
 description = "Weekly NHL team results, and how they compare with expected goals."
+# The portfolio this site belongs to. "../" is the address one level up, so it
+# keeps working when the custom domain is connected.
+portfolio_name = "Joe Ferstle"
+portfolio_url = "../"
 hide_from_search = true   # set to false at launch
