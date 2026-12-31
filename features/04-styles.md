@@ -16,13 +16,17 @@ Three groups of traits (offense, defense, personnel). A chart lets visitors choo
 
 - Keep the idea of choosing two traits. Use our own layout and labels.
 - A trait earns a place only if it repeats within a season and says little about how good the team is.
-- Suggested first six, each between two plain labels:
+- Suggested first five, each between two plain labels:
   - **Open or tight:** shot attempts by both teams per game.
   - **Physical or not:** hits per game.
   - **Slap shots or not:** share of shots on goal that are slap shots.
   - **Blocks shots or lets them through:** share of opponents' attempts blocked.
-  - **Takes penalties or stays out of the box:** penalties taken per game.
-  - **Draws penalties or doesn't:** penalties drawn per game.
+  - **Many or few penalties:** penalties taken plus drawn per game. The two move together (.78), so they are one trait.
+- Four ways to look at them:
+  - **Map:** any two traits, all 32 teams.
+  - **Movement:** play the season day by day, as in Part 4 of the Pythagorean notebook. Each team's last 20 games.
+  - **Fingerprint:** all five traits for one team, then and now.
+  - **Closest matches:** the teams with the most similar five traits.
 
 ## Data
 
@@ -48,6 +52,19 @@ Left out:
 - **Snap shot share:** .85 for odd vs. even games but -.18 for home vs. road, so it seems to reflect how each arena records shots.
 - **Giveaways** (.16 home vs. road) and **takeaways** (.31): the same problem.
 
+**Do teams fall into types?** No sign of it. Sorting teams into two to five groups worked no better than on random data, so the page shouldn't label teams as types.
+
+**Do styles change during a season?** Compared the change from games 1-41 to 42-82 with the same games in random order. 1.00 means no more change than chance.
+
+| Trait | Change vs. chance | More than chance? |
+|---|---|---|
+| Hits | 1.66 | Yes |
+| Attempts, both teams | 1.25 | Yes |
+| Slap shot share | 1.19 | Yes |
+| Penalties taken | 1.12 | Unclear |
+| Opponents' attempts blocked | 1.11 | Unclear |
+| Penalties drawn | 1.01 | No |
+
 ## Depends on
 
 Nothing.
@@ -56,7 +73,7 @@ Nothing.
 
 1. Download this season's team statistics each week.
 2. Calculate the traits and compare each team with the league.
-3. Build the two-trait chart and the lists of extremes.
+3. Build the map, movement, fingerprint and closest matches. A prototype exists.
 4. Add a Styles section to Methods.
 5. Later: shot locations, and past seasons.
 
@@ -67,5 +84,6 @@ Nothing.
 
 ## Decide first
 
-- Are these the right six, or is something missing?
+- Are these the right five, or is something missing?
+- Which of the four views matter most?
 - This season only, or past seasons too?
