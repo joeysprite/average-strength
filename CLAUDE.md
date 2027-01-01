@@ -13,3 +13,5 @@
 - Never show a model number without a test against a simple baseline.
 - Before committing: `python build.py`. Colors and type live in `static/site.css`, the name in `site.toml`.
 - Its own site with shared touches: fonts, background, menu and pills follow the portfolio's `custom.scss`. The rink and its red and blue are ours. Don't add the portfolio's teal.
+- There is no Games tab. Joe doesn't want one.
+- Articles are Joe's own writing and storytelling, grouped by season and filtered by recurring themes. Help edit; don't publish invented quotes, scenes or facts.

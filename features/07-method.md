@@ -29,7 +29,7 @@ Nothing. Every new tab must add its own section here before it ships.
 
 ## Steps
 
-1. Done: sections for Results vs. expected, Games, Teams and updates.
+1. Done: sections for Results vs. expected, Teams, Articles and updates.
 2. Add a section with each new tab. Styles is next.
 
 ## Done when

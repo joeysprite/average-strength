@@ -6,26 +6,12 @@ document.querySelectorAll(".team").forEach(team => {
   for (const type of ["pointerenter", "focus"]) team.addEventListener(type, () => { readout.textContent = team.dataset.note; });
 });
 
-// Games: show one day at a time
-const days = [...document.querySelectorAll(".day")];
-if (days.length) {
-  const tabs = [...document.querySelectorAll(".days a")];
-  const show = () => {
-    const today = tabs.find(tab => tab.hasAttribute("aria-current")) || tabs[0];
-    const tab = tabs.find(t => t.hash === location.hash) || today;
-    tabs.forEach(t => t.classList.toggle("on", t === tab));
-    days.forEach(day => day.classList.toggle("on", "#" + day.id === tab.hash));
-    const strip = tab.parentElement;
-    strip.scrollLeft = tab.offsetLeft - strip.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
-  };
-  tabs.forEach(tab => tab.addEventListener("click", event => {
-    event.preventDefault();
-    history.replaceState(null, "", tab.hash);
-    show();
-  }));
-  addEventListener("hashchange", show);
-  show();
-}
+// Articles: filter by theme, and hide seasons with nothing left
+document.querySelectorAll("button[data-theme]").forEach((button, _, all) => button.addEventListener("click", () => {
+  all.forEach(b => b.setAttribute("aria-pressed", b === button));
+  document.querySelectorAll(".season li").forEach(li => { li.hidden = Boolean(button.dataset.theme) && li.dataset.theme !== button.dataset.theme; });
+  document.querySelectorAll(".season").forEach(s => { s.hidden = !s.querySelector("li:not([hidden])"); });
+}));
 
 // Switches: show only the chosen view, such as 5-on-5 over the last 10 games
 const views = document.querySelectorAll(".view"), chosen = { view: "all", window: "season" };

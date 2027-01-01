@@ -4,7 +4,7 @@ A hockey analytics site: a Python build, plain HTML pages and live NHL data. Upd
 
 ## See it on your computer
 
-Needs Python 3.11 or later, with no packages to install. On Windows, first run `pip install tzdata`.
+Needs Python 3.11 or later, then `pip install -r requirements.txt`.
 
 ```
 python scripts/fetch_nhl.py
@@ -29,14 +29,23 @@ Then open http://localhost:8000.
 
 Scores follow the method in [Sports-Analytics](https://github.com/joeysprite/Sports-Analytics/blob/main/NHL/pythagorean%20expectation.ipynb). To check the code, run `python -m unittest discover tests`.
 
+## Write an article
+
+1. Copy the `articles/_template` folder and give it a short name, such as `articles/oilers-hot-start`. The name becomes the web address.
+2. Write in `index.md`. Put pictures in the same folder.
+3. Use a theme from the `themes` list in `site.toml`, or add a new one there.
+4. Keep `draft: true` while you work. Run `python build.py --drafts` to see it on your computer.
+5. Delete the `draft` line to publish. Drafts stay off the site, but anything uploaded to this public repository can be read on GitHub.
+
 ## Where things are
 
 | Path | What it is |
 |---|---|
 | `features/` | One card per feature: the question, plan, data and finish line |
 | `features/later/` | Forecasting ideas set aside for now. Not shown on the site |
+| `articles/` | One folder per article |
 | `build.py` | Turns data and cards into pages |
-| `scripts/fetch_nhl.py` | Downloads standings and the past week's games |
+| `scripts/fetch_nhl.py` | Downloads standings |
 | `scripts/results_vs_expected.py` | Scores teams against their expected goals |
 | `data/` | Last saved copy, used if a download fails |
 | `static/` | Styles, script, font and icon |
@@ -48,7 +57,7 @@ Copy `features/_template.md` to a numbered file and fill it in. The title, statu
 
 ## Publish
 
-Every push to `main` rebuilds and publishes the site at https://joeysprite.github.io/average-strength/. It also refreshes NHL results each Monday morning. The site is hidden from search engines until `hide_from_search` in `site.toml` is `false`.
+Every push to `main` rebuilds and publishes the site at https://joeysprite.github.io/average-strength/. It also refreshes the NHL standings each Monday morning. The site is hidden from search engines until `hide_from_search` in `site.toml` is `false`.
 
 ## Credits
 

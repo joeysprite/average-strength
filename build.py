@@ -1,12 +1,14 @@
-"""Build the site into _site/. Needs Python 3.11 or later and nothing else.
+"""Build the site into _site/. Needs Python 3.11 or later, plus requirements.txt for articles.
 
     python scripts/fetch_nhl.py   # refresh the data (optional)
-    python build.py
+    python build.py              # add --drafts to see unfinished articles
     python -m http.server -d _site
 """
 import json
 import math
+import re
 import shutil
+import sys
 import tomllib
 from datetime import date, datetime
 from html import escape
@@ -18,7 +20,7 @@ OUT = ROOT / "_site"
 SITE = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
 EASTERN = ZoneInfo("America/New_York")
 STATUSES = {"live": "Live", "next": "Next up", "planned": "Planned"}
-NAV = [("Results vs. expected", "index.html"), ("Games", "games.html"), ("Teams", "teams.html"), ("Methods", "methods.html")]
+NAV = [("Results vs. expected", "index.html"), ("Articles", "articles.html"), ("Teams", "teams.html"), ("Methods", "methods.html")]
 VIEWS = {"all": "All situations", "5v5": "5-on-5 only"}
 WINDOWS = {"season": "Season", "last20": "Last 20 games", "last10": "Last 10 games"}
 
@@ -135,7 +137,7 @@ def rink(teams, unit, show, what, upright=False):
 
     for value in (-blue, 0, blue):
         along = value / blue * 25 * FT
-        label = "Even" if value == 0 else show(value)
+        label = "Aligned" if value == 0 else show(value)
         if upright:
             parts.append(f'<text class="scale" x="{-half_w - 10:g}" y="{-along + 5:g}" text-anchor="end">{label}</text>')
         else:
@@ -152,56 +154,97 @@ def rink(teams, unit, show, what, upright=False):
     return f'<svg class="rink {name}" viewBox="{box}" role="group" aria-label="Teams on the ice, by {what}">{"".join(parts)}</svg>'
 
 
-# Games ---------------------------------------------------------------------
+# Articles ------------------------------------------------------------------
+# Each article is articles/<name>/index.md, with its pictures in the same folder.
 
-def result(game):
-    if game["schedule_state"] in ("PPD", "CNCL", "SUSP"):
-        return {"PPD": "Postponed", "CNCL": "Canceled", "SUSP": "Suspended"}[game["schedule_state"]]
-    if game["state"] in ("OFF", "FINAL"):
-        return {"OT": "Final, overtime", "SO": "Final, shootout"}.get(game["ending"], "Final")
-    if game["state"] in ("LIVE", "CRIT"):
-        return "Under way at last update"
-    if game["schedule_state"] == "TBD":
-        return "Time to be set"
-    start = datetime.fromisoformat(game["start"].replace("Z", "+00:00")).astimezone(EASTERN)
-    return f"{start.hour % 12 or 12}:{start:%M}\u00a0{start:%p}"
+def load_articles(drafts=False):
+    themes, articles = SITE["themes"], []
+    for path in sorted((ROOT / "articles").glob("[!_]*/index.md")):
+        where, text = f"articles/{path.parent.name}", path.read_text(encoding="utf-8")
+        if not text.startswith("---\n") or "\n---\n" not in text[4:]:
+            raise SystemExit(f"{where}: needs a block between two --- lines at the top")
+        block, body = text[4:].split("\n---\n", 1)
+        article = dict((part.strip() for part in line.split(":", 1)) for line in block.splitlines() if ":" in line)
+        for field in ("title", "date", "theme", "summary"):
+            if not article.get(field):
+                raise SystemExit(f"{where}: missing '{field}'")
+        if article["theme"] not in themes:
+            raise SystemExit(f"{where}: theme '{article['theme']}' isn't in the themes list in site.toml")
+        if "\u00f7" in body:
+            raise SystemExit(f"{where}: uses the division sign. Write the formula between $$ marks instead")
+        if article.get("draft") == "true" and not drafts:
+            continue
+        day = date.fromisoformat(article["date"])
+        start = day.year if day.month >= 8 else day.year - 1  # a season runs from August to July
+        articles.append(article | {"body": body, "folder": path.parent, "season": f"{start}-{(start + 1) % 100:02d}",
+                                   "url": f"articles/{path.parent.name}/"})
+    return sorted(articles, key=lambda a: a["date"], reverse=True)
 
 
-def games_table(games, records):
-    if not games:
-        return '<p class="empty">No games on this date.</p>'
-    rows = []
-    for game in games:
-        done = game["state"] in ("OFF", "FINAL")
-        cells = ""
-        for us, them in (("away", "home"), ("home", "away")):
-            team, other = game[us], game[them]
-            won = done and team["score"] > other["score"]
-            score = team["score"] if done else ""
-            record = records.get(team["abbr"], "")
-            cells += (f'<td class="side{" won" if won else ""}"><span class="who">{escape(team["name"])}</span> '
-                      f'<span class="rec">{record}</span></td><td class="num score{" won" if won else ""}">{score}</td>')
-        rows.append(f'<tr><td class="when">{result(game)}</td>{cells}</tr>')
-    return ('<div class="scroll"><table class="games"><thead><tr><th>Status</th><th>Away</th><th><span class="sr">Away score</span></th>'
-            f'<th>Home</th><th><span class="sr">Home score</span></th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
+def article_body(text):
+    """Markdown to HTML. $$...$$ becomes a formula, and a picture's title becomes its caption."""
+    import markdown
+    from latex2mathml.converter import convert
+    formulas = []
+
+    def keep(match):
+        formulas.append(f'<div class="formula">{convert(match[1].strip(), display="block")}</div>')
+        return f"\n\nFORMULA{len(formulas) - 1}END\n\n"
+
+    html = markdown.markdown(re.sub(r"\$\$(.+?)\$\$", keep, text, flags=re.S), extensions=["extra", "smarty"])
+    html = re.sub(r"<p>FORMULA(\d+)END</p>", lambda m: formulas[int(m[1])], html)
+    html = re.sub(r'<p>(<img [^>]*?) title="([^"]*)"([^>]*>)</p>', r"<figure>\1\3<figcaption>\2</figcaption></figure>", html)
+    return html.replace("<table>", '<div class="scroll"><table>').replace("</table>", "</table></div>")
+
+
+def teaser(article, root="", level=3):
+    return (f'<h{level}><a href="{root}{article["url"]}">{escape(article["title"])}</a></h{level}><p>{escape(article["summary"])}</p>'
+            f'<p class="byline">{long_date(article["date"])}<span>{escape(article["theme"])}</span></p>')
+
+
+def articles_page(articles):
+    head = '<h1>Articles</h1><p class="lede">The people and stories behind the numbers.</p>'
+    if not articles:
+        return head + '<p class="empty">No articles yet. The first one will appear here.</p>'
+    used = [t for t in SITE["themes"] if any(a["theme"] == t for a in articles)]
+    pills = "".join(f'<button data-theme="{escape(t)}" aria-pressed="{"false" if t else "true"}">{escape(t) or "All"}</button>' for t in ["", *used])
+    seasons = ""
+    for season in dict.fromkeys(a["season"] for a in articles):
+        items = "".join(f'<li data-theme="{escape(a["theme"])}">{teaser(a)}</li>' for a in articles if a["season"] == season)
+        seasons += f'<section class="season"><h2>{season} season</h2><ul class="articles">{items}</ul></section>'
+    return f'{head}<div class="filter" role="group" aria-label="Theme">{pills}</div>{seasons}'
+
+
+def article_page(article, articles):
+    more = [a for a in articles if a["theme"] == article["theme"] and a is not article]
+    more_html = ""
+    if more:
+        items = "".join(f"<li>{teaser(a, '../../')}</li>" for a in more)
+        more_html = f'<section class="more"><h2>More in {escape(article["theme"])}</h2><ul class="articles">{items}</ul></section>'
+    return (f'<article class="story"><p class="byline">{long_date(article["date"])}<span>{escape(article["theme"])}</span></p><h1>{escape(article["title"])}</h1>'
+            f'<p class="lede">{escape(article["summary"])}</p>{article_body(article["body"])}</article>{more_html}')
 
 
 # Pages ---------------------------------------------------------------------
 
-def page(filename, title, body, updated):
-    links = "".join(f'<a href="{href}"{" aria-current=page" if href == filename else ""}>{label}</a>' for label, href in NAV)
+def page(filename, title, body, updated, tab=None, summary=None):
+    root = "../" * filename.count("/")
+    tab = tab or filename
+    portfolio = escape(root + SITE["portfolio_url"] if SITE["portfolio_url"].startswith("..") else SITE["portfolio_url"])
+    (OUT / filename).parent.mkdir(parents=True, exist_ok=True)
+    links = "".join(f'<a href="{root}{href}"{" aria-current=page" if href == tab else ""}>{label}</a>' for label, href in NAV)
     name = escape(SITE["name"])
     full = name if filename == "index.html" else f"{title} | {name}"
     robots = '<meta name="robots" content="noindex">' if SITE["hide_from_search"] else ""
     (OUT / filename).write_text(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{full}</title><meta name="description" content="{escape(SITE["description"])}">{robots}
-<link rel="icon" href="static/icon.svg"><link rel="stylesheet" href="static/site.css"></head>
+<title>{full}</title><meta name="description" content="{escape(summary or SITE["description"])}">{robots}
+<link rel="icon" href="{root}static/icon.svg"><link rel="stylesheet" href="{root}static/site.css"></head>
 <body><a class="skip" href="#main">Skip to content</a>
-<div class="bar"><header><p class="names"><a class="owner" href="{escape(SITE["portfolio_url"])}">{escape(SITE["portfolio_name"])}</a><span aria-hidden="true">/</span><a class="brand" href="index.html">{name}</a></p><nav aria-label="Main">{links}</nav></header></div>
+<div class="bar"><header><p class="names"><a class="owner" href="{portfolio}">{escape(SITE["portfolio_name"])}</a><span aria-hidden="true">/</span><a class="brand" href="{root}index.html">{name}</a></p><nav aria-label="Main">{links}</nav></header></div>
 <main id="main">{body}</main>
-<footer><p>{updated} Part of <a href="{escape(SITE["portfolio_url"])}">{escape(SITE["portfolio_name"])}'s portfolio</a>.</p><p>Results from the NHL. Expected goals from <a href="https://moneypuck.com">MoneyPuck.com</a>. Team logos are trademarks of the NHL and its teams, shown to identify them. Not affiliated with or endorsed by either.</p></footer>
-<script src="static/site.js"></script></body></html>
+<footer><p>{updated} Part of <a href="{portfolio}">{escape(SITE["portfolio_name"])}'s portfolio</a>.</p><p>Results from the NHL. Expected goals from <a href="https://moneypuck.com">MoneyPuck.com</a>. Team logos are trademarks of the NHL and its teams, shown to identify them. Not affiliated with or endorsed by either.</p></footer>
+<script src="{root}static/site.js"></script></body></html>
 """, encoding="utf-8")
 
 
@@ -209,10 +252,11 @@ def rinks(teams, *args):
     return rink(teams, *args) + rink(teams, *args, upright=True)
 
 
-def home(teams, cards, scored):
+def home(teams, cards, scored, articles):
     """The top metric: points percentage against xG Pythagorean expectation."""
-    coming = f'<section id="features"><h2>What\'s here and what\'s coming</h2><ul class="cards">{"".join(card_html(c) for c in cards)}</ul></section>'
-    title = "Past the red line, you're beating your expected goals"
+    latest = f'<section class="latest"><div class="head"><h2>Latest article</h2><a href="articles.html">All articles</a></div>{teaser(articles[0])}</section>' if articles else ""
+    coming = f'{latest}<section id="features"><h2>What\'s here and what\'s coming</h2><ul class="cards">{"".join(card_html(c) for c in cards)}</ul></section>'
+    title = "On the red line, standings and expected goals line up"
     if not scored:
         return f"""<section class="hero"><h1>{title}</h1>
 <p class="lede">This page compares each team's points with its expected goals. The first weekly numbers haven't been added yet.</p>
@@ -230,7 +274,7 @@ def home(teams, cards, scored):
                        f'{expected_table(table, named, window == "season")}</div>')
     top, row = max(scored["views"]["all"]["season"].items(), key=lambda item: item[1]["gap"])
     return f"""<section class="hero"><h1>{title}</h1>
-<p class="lede">Each logo sits at its team's points percentage minus what its expected goals (xG) suggest. {escape(named[top]["name"])} are furthest above this season, at {share(row["gap"], True)} in all situations through {long_date(scored["through"])}.</p>
+<p class="lede">Teams on the plus side have more points than their expected goals (xG) suggest. Teams on the minus side have fewer. The {escape(named[top]["name"])} are furthest ahead this season, at {share(row["gap"], True)} in all situations through {long_date(scored["through"])}.</p>
 <div class="switches">{switch("view", VIEWS, "Expected goals from")}{switch("window", WINDOWS, "Games counted")}</div>
 {ice}
 <p class="readout" aria-live="polite">Pick a team to see its number.</p>
@@ -290,7 +334,7 @@ def methods_page(scored, names):
                    + formula(words("Gap") + EQ + num(share(row["pct"])) + MINUS + num(share(row["expected"])) + (MINUS if league >= 0 else PLUS) + num(share(abs(league))) + EQ + num(share(row["gap"], True)))
                    + '<p class="fine">Numbers are rounded, so the last digit can be off by one.</p>')
     return f"""<h1>Methods</h1><p class="lede">What each tab shows, where its numbers come from and what they can't tell you.</p>
-<nav class="jump" aria-label="On this page"><a href="#expected">Results vs. expected</a><a href="#games">Games</a><a href="#teams">Teams</a><a href="#updates">Updates</a><a href="#name">Why \u201cAverage Strength\u201d?</a></nav>
+<nav class="jump" aria-label="On this page"><a href="#expected">Results vs. expected</a><a href="#teams">Teams</a><a href="#articles">Articles</a><a href="#updates">Updates</a><a href="#name">Why \u201cAverage Strength\u201d?</a></nav>
 <div class="methods">
 <section id="expected"><h2>Results vs. expected</h2>
 <p><b>What it asks.</b> Has a team earned more or fewer points than the quality of its chances, for and against, would suggest?</p>
@@ -308,12 +352,12 @@ def methods_page(scored, names):
 <p><b>What it can't tell you.</b> A gap doesn't say why. Goaltending, finishing, close-game results and luck all end up in it. It isn't adjusted for schedule strength, and a 10-game gap can swing on a single result. It describes what has happened and isn't a forecast.</p>
 <p><b>How it held up in the past.</b> We checked the nine full 82-game seasons from 2015-16 to 2025-26, 282 team seasons in all, splitting each at game 41. A team's gap in the first half had a correlation of only .32 with its gap in the second half, so most of a gap tends to fade. On its own, expected share predicted second-half results about as well as the standings did (.56 against .59).</p>
 <p>The method comes from <a href="https://github.com/joeysprite/Sports-Analytics/blob/main/NHL/pythagorean%20expectation.ipynb">this notebook</a>, which also tests it on past seasons. The site's version is <a href="https://github.com/joeysprite/average-strength/blob/main/scripts/results_vs_expected.py">here</a>.</p></section>
-<section id="games"><h2>Games</h2>
-<p>Final scores from the NHL's schedule for the seven days before the last update. Records are current, not as of each game. Nothing on this tab is estimated.</p></section>
 <section id="teams"><h2>Teams</h2>
 <p>The NHL's own standings, ranked by official points percentage. Shootout wins count as wins here, so the order can differ from Results vs. expected. Goals for and against are the NHL's totals divided by games played. They aren't adjusted for opponents.</p></section>
+<section id="articles"><h2>Articles</h2>
+<p>Articles mix the numbers with the people and stories behind them, so they include opinion. Numbers in an article are from the day it was published and don't change with the weekly updates.</p></section>
 <section id="updates"><h2>Updates</h2>
-<p>Scores and standings refresh each Monday morning. Expected goals are added by hand once a week, because MoneyPuck asks for permission before automated downloads. The two can be a few days apart, so each tab shows its own date.</p></section>
+<p>Standings refresh each Monday morning. Expected goals are added by hand once a week, because MoneyPuck asks for permission before automated downloads. The two can be a few days apart, so each tab shows its own date.</p></section>
 <section id="name"><h2>Why \u201cAverage Strength\u201d?</h2>
 <p>The site is run by a guy named Joe who is average at everything; a true generalist. An average Joe, in other words. He tries not to take himself too seriously, and sports are not the real world.</p>
 <p>The name fits the numbers too. The league average is the yardstick for our main metric: zero means a team is getting about the results you'd expect, and everything else is measured from there.</p>
@@ -332,15 +376,6 @@ def team_cells(cells, name):
                    f'<td class="num"{"" if cell[0] is None else f" data-v={cell[0]:.5f}"}>{cell[1]}</td>' for i, cell in enumerate(cells))
 
 
-def games_page(schedule, records):
-    tabs, panels = [], []
-    for day in schedule["days"]:
-        when, now = date.fromisoformat(day["date"]), day is schedule["days"][-1]
-        tabs.append(f'<a href="#d{day["date"]}"{" aria-current=date" if now else ""}><span>{when:%a}</span>{when:%b} {when.day}</a>')
-        panels.append(f'<section class="day" id="d{day["date"]}"><h2>{when:%A}, {when:%B} {when.day}</h2>{games_table(day["games"], records)}</section>')
-    return f'<h1>Games</h1><p class="lede">Results from the past week and current team records.</p><nav class="days" aria-label="Choose a date">{"".join(tabs)}</nav>{"".join(panels)}'
-
-
 def teams_page(teams, through):
     head = [("Rank", 1), ("Team", 1), ("Games", 0), ("Record", None), ("Points", 0), ("Points %", 0),
             ("Goals for", 0), ("Goals against", 1), ("Difference", 0), ("Last 10", None)]
@@ -356,24 +391,26 @@ def teams_page(teams, through):
 
 
 def main():
-    standings, schedule, cards = load("standings"), load("schedule"), load_cards()
+    standings, cards, articles = load("standings"), load_cards(), load_articles("--drafts" in sys.argv)
     teams = [t for t in standings["teams"] if t["gp"]]
     if not teams:
         raise SystemExit("No team has played yet, so there is nothing to place on the rink")
     for team in teams:
         team["diff"] = (team["gf"] - team["ga"]) / team["gp"]
     scored = load("results_vs_expected") if (ROOT / "data" / "results_vs_expected.json").exists() else None
-    records = {t["abbr"]: f'{t["w"]}-{t["l"]}-{t["ot"]}' for t in teams}
 
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(ROOT / "static", OUT / "static")
-    stamp = datetime.fromisoformat(schedule["fetched"])
-    updated = f"Updated {long_date(schedule['today'])}, {stamp.hour % 12 or 12}:{stamp:%M} {stamp:%p} Eastern."
-    page("index.html", "Results vs. expected", home(teams, cards, scored), updated)
-    page("games.html", "Games", games_page(schedule, records), updated)
+    stamp = datetime.fromisoformat(standings["fetched"])
+    updated = f"Updated {long_date(stamp.date().isoformat())}, {stamp.hour % 12 or 12}:{stamp:%M} {stamp:%p} Eastern."
+    page("index.html", "Results vs. expected", home(teams, cards, scored, articles), updated)
+    page("articles.html", "Articles", articles_page(articles), updated)
+    for article in articles:
+        page(article["url"] + "index.html", escape(article["title"]), article_page(article, articles), updated, "articles.html", article["summary"])
+        shutil.copytree(article["folder"], OUT / article["url"], dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.md"))
     page("methods.html", "Methods", methods_page(scored, {t["abbr"]: t["name"] for t in teams}), updated)
     page("teams.html", "Teams", teams_page(teams, standings["through"]), updated)
-    print(f"Built {len(list(OUT.glob('*.html')))} pages and {len(cards)} feature cards in {OUT}")
+    print(f"Built {len(list(OUT.rglob('*.html')))} pages and {len(cards)} feature cards in {OUT}")
 
 
 if __name__ == "__main__":

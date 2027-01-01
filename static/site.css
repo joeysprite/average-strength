@@ -50,8 +50,8 @@ footer { border-top: 1px solid var(--rule); padding-block: 20px 40px; color: var
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--rule); white-space: nowrap; }
 thead th { font-size: .88rem; font-weight: 550; color: var(--soft); } .num { text-align: right; }
-tbody th { font-weight: 650; } .won { font-weight: 750; } .rec, .when { color: var(--soft); font-size: .92rem; font-weight: 400; }
-.games .side { width: 34%; } .games .when { width: 24%; } .empty { background: var(--ice); border: 1px solid var(--rule); border-radius: 6px; padding: 20px; margin: 16px 0 0; }
+tbody th { font-weight: 650; }
+.empty { background: var(--ice); border: 1px solid var(--rule); border-radius: 6px; padding: 20px; margin: 16px 0 0; }
 .teams tbody th, .teams thead th:nth-child(2) { position: sticky; left: 0; background: var(--ice); }
 .teams tr:target > * { background: var(--crease); }
 button { font: inherit; color: inherit; cursor: pointer; } thead button { border: 0; background: none; padding: 4px 0; text-decoration: underline dotted; text-underline-offset: .3em; }
@@ -59,11 +59,6 @@ th[aria-sort] button { color: var(--ink); font-weight: 750; text-decoration: und
 .filter { display: flex; flex-wrap: wrap; gap: 8px; }
 .filter button { min-height: 40px; padding: 5px 16px; background: #fff; border: 1px solid var(--edge); border-radius: 999px; } .filter button:hover { border-color: var(--blue); }
 .filter button[aria-pressed=true] { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
-
-.days { display: flex; overflow-x: auto; gap: 4px; padding: 4px; margin: 0 -4px 28px; }
-.days a { flex: 1 0 68px; padding: 8px; text-align: center; color: var(--ink); text-decoration: none; background: var(--ice); border: 1px solid var(--rule); border-bottom-width: 3px; white-space: nowrap; border-radius: 6px; }
-.days span { display: block; font-size: .85rem; color: var(--soft); } .days a:hover { border-color: var(--edge); } .days a.on { border-bottom-color: var(--red); font-weight: 700; }
-.day + .day { margin-top: 40px; } .js .day:not(.on) { display: none; }
 
 .cards { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
 .card { display: flex; flex-direction: column; padding: 20px 22px; border: 1px solid var(--rule); border-radius: 6px; }
@@ -73,7 +68,7 @@ th[aria-sort] button { color: var(--ink); font-weight: 750; text-decoration: und
 @media (max-width: 640px) {
   header, main, footer { padding-inline: 16px; } main { padding-block-start: 16px; }
   .rink.wide { display: none; } .rink.tall { display: block; } .scale { font-size: 18px; }
-  .games .rec { display: block; } th, td { padding: 9px 8px; } .games .when { white-space: normal; }
+  th, td { padding: 9px 8px; }
 }
 
 [hidden] { display: none !important; }
@@ -86,3 +81,14 @@ th[aria-sort] button { color: var(--ink); font-weight: 750; text-decoration: und
 .methods h3 { margin-top: 32px; } .fine { color: var(--soft); font-size: .92rem; }
 @media (max-width: 640px) { header nav { flex-wrap: wrap; gap: 0 18px; } }
 @media (max-width: 640px) { .formula { padding: 14px 8px; } .formula math { font-size: .92rem; } }
+
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 24px; }
+.articles { list-style: none; margin: 0; padding: 0; } .articles li { padding: 22px 0; border-bottom: 1px solid var(--rule); max-width: 46rem; }
+.articles p, .latest p { margin: 6px 0 0; max-width: 40rem; } .latest h3 { margin-top: 14px; } .season { margin-top: 40px; }
+.articles h3, .latest h3 { font-size: 1.4rem; } .articles h3 a, .latest h3 a { color: var(--ink); text-decoration: none; } .articles h3 a:hover, .latest h3 a:hover { color: var(--blue); text-decoration: underline; }
+.byline { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--soft); font-size: .95rem; } .byline span { color: var(--red); font-weight: 600; }
+.story { max-width: 42rem; margin: 0 auto; font-size: 1.12rem; line-height: 1.65; } .story h1 { margin-top: 8px; } .story .lede { color: var(--soft); margin-bottom: 32px; }
+.story h2 { margin-top: 44px; } .story h3 { margin-top: 32px; } .story img { display: block; max-width: 100%; height: auto; border-radius: 6px; }
+.story figure { margin: 32px 0; } figcaption { margin-top: 8px; color: var(--soft); font-size: .95rem; line-height: 1.45; }
+.story blockquote { margin: 36px 0; padding: 0; font-family: var(--serif); font-size: 1.55rem; line-height: 1.35; color: var(--blue); }
+.more { max-width: 42rem; margin: 64px auto 0 !important; }

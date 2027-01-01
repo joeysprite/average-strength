@@ -6,4 +6,6 @@ description = "Weekly NHL team results, and how they compare with expected goals
 # keeps working when the custom domain is connected.
 portfolio_name = "Joe Ferstle"
 portfolio_url = "../"
+# Themes for articles, in the order their buttons appear. An article must use one of these.
+themes = []
 hide_from_search = true   # set to false at launch
