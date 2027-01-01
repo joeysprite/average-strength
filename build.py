@@ -20,6 +20,7 @@ OUT = ROOT / "_site"
 SITE = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
 EASTERN = ZoneInfo("America/New_York")
 STATUSES = {"live": "Live", "next": "Next up", "planned": "Planned"}
+HAS_ARTICLES = False  # set in main(); the tab appears with the first article
 NAV = [("Results vs. expected", "index.html"), ("Articles", "articles.html"), ("Teams", "teams.html"), ("Methods", "methods.html")]
 VIEWS = {"all": "All situations", "5v5": "5-on-5 only"}
 WINDOWS = {"season": "Season", "last20": "Last 20 games", "last10": "Last 10 games"}
@@ -207,8 +208,6 @@ def teaser(article, root="", level=3):
 
 def articles_page(articles):
     head = '<h1>Articles</h1><p class="lede">The people and stories behind the numbers.</p>'
-    if not articles:
-        return head + '<p class="empty">No articles yet. The first one will appear here.</p>'
     used = [t for t in SITE["themes"] if any(a["theme"] == t for a in articles)]
     pills = "".join(f'<button data-theme="{escape(t)}" aria-pressed="{"false" if t else "true"}">{escape(t) or "All"}</button>' for t in ["", *used])
     seasons = ""
@@ -235,7 +234,7 @@ def page(filename, title, body, updated, tab=None, summary=None):
     tab = tab or filename
     portfolio = escape(root + SITE["portfolio_url"] if SITE["portfolio_url"].startswith("..") else SITE["portfolio_url"])
     (OUT / filename).parent.mkdir(parents=True, exist_ok=True)
-    links = "".join(f'<a href="{root}{href}"{" aria-current=page" if href == tab else ""}>{label}</a>' for label, href in NAV)
+    links = "".join(f'<a href="{root}{href}"{" aria-current=page" if href == tab else ""}>{label}</a>' for label, href in NAV if href != "articles.html" or HAS_ARTICLES)
     name = escape(SITE["name"])
     full = name if filename == "index.html" else f"{title} | {name}"
     robots = '<meta name="robots" content="noindex">' if SITE["hide_from_search"] else ""
@@ -343,8 +342,10 @@ def methods_page(scored, names):
                    + f'<p>They have earned {share(row["pct"])} of their available points. The league average difference is {share(league, True)}.</p>'
                    + formula(words("Gap") + EQ + num(share(row["pct"])) + MINUS + num(share(row["expected"])) + (MINUS if league >= 0 else PLUS) + num(share(abs(league))) + EQ + num(share(row["gap"], True)))
                    + '<p class="fine">Numbers are rounded, so the last digit can be off by one.</p>')
+    articles_note = """<section id="articles"><h2>Articles</h2>
+<p>Articles mix the numbers with the people and stories behind them, so they include opinion. Numbers in an article are from the day it was published and don't change with the weekly updates.</p></section>"""
     return f"""<h1>Methods</h1><p class="lede">What each tab shows, where its numbers come from and what they can't tell you.</p>
-<nav class="jump" aria-label="On this page"><a href="#expected">Results vs. expected</a><a href="#teams">Teams</a><a href="#articles">Articles</a><a href="#updates">Updates</a><a href="#name">Why \u201cAverage Strength\u201d?</a></nav>
+<nav class="jump" aria-label="On this page"><a href="#expected">Results vs. expected</a><a href="#teams">Teams</a>{'<a href="#articles">Articles</a>' if HAS_ARTICLES else ""}<a href="#updates">Updates</a><a href="#name">Why \u201cAverage Strength\u201d?</a></nav>
 <div class="methods">
 <section id="expected"><h2>Results vs. expected</h2>
 <p><b>What it asks.</b> Has a team earned more or fewer points than the quality of its chances, for and against, would suggest?</p>
@@ -362,20 +363,20 @@ def methods_page(scored, names):
 <p><b>What it can't tell you.</b> A gap doesn't say why. Goaltending, finishing, close-game results and luck all end up in it. It isn't adjusted for schedule strength, and a 10-game gap can swing on a single result. It describes what has happened and isn't a forecast.</p>
 <p><b>How it held up in the past.</b> We checked the nine full 82-game seasons from 2015-16 to 2025-26, 282 team seasons in all, splitting each at game 41. A team's gap in the first half had a correlation of only .32 with its gap in the second half, so most of a gap tends to fade. On its own, expected share predicted second-half results about as well as the standings did (.56 against .59).</p>
 <p>The method comes from <a href="https://github.com/joeysprite/Sports-Analytics/blob/main/NHL/pythagorean%20expectation.ipynb">this notebook</a>, which also tests it on past seasons. The site's version is <a href="https://github.com/joeysprite/average-strength/blob/main/scripts/results_vs_expected.py">here</a>.</p>
+<h3>Where the idea came from</h3>
+<p>Joe learned about Pythagorean expectation in a Coursera course. Thinking it over afterward, he had the idea of using expected goals in place of actual goals. He came to it on his own, and we later found others who had combined the two.</p>
 <h3>Related work</h3>
-<p>We didn't come up with the idea of comparing NHL results with a Pythagorean expectation. These came first:</p>
 <ul class="related">
-<li><a href="https://www.degruyterbrill.com/document/doi/10.2202/1559-0410.1181/html">Cochran and Blackstock (2009)</a> and <a href="https://arxiv.org/abs/1208.1725">Dayaratna and Miller (2013)</a> tested Bill James's baseball formula on the NHL and found that it fits.</li>
-<li><a href="https://dcsportsdork.com/2013/09/25/how-should-we-calculate-expected-points-in-the-nhl/">DC Sports Dork (2013)</a> compared points with a Pythagorean expectation and subtracted the league average gap, as we do, using actual goals.</li>
-<li><a href="https://thehockeywriters.com/analytics-predicting-measuring-nhl-success/">The Hockey Writers</a> used goals at midseason to find teams playing above or below expectation.</li>
-<li><a href="https://cursd.com/league/nhl">CURSD</a> ranks NHL teams by luck this season, using MoneyPuck's expected goals among other signals.</li>
-<li><a href="https://thehockeynews.com/news/latest-news/which-nhl-teams-are-due-for-positive-or-negative-regression-in-the-months-ahead">Ryan Lambert at The Hockey News (November 2026)</a> looked at which teams were due to rise or fall, using shooting and save percentages and expected goals.</li>
+<li><a href="https://cafetactiques.com/2023/04/15/creating-an-expected-points-model-inspired-by-pythagorean-expectation/">Ben Griffis (2023)</a> put expected goals into a Pythagorean formula for soccer and compared the result with teams' actual points. This is the closest to what we do.</li>
+<li><a href="https://www.stapledtothebench.com/defensive-pairs/">Stapled to the Bench (2024)</a> used expected goals with a hockey version of the formula to rate defensive pairs.</li>
+<li><a href="https://medium.com/@amritvignesh/nhl-expected-points-f6a017ebe8e7">Amrit Vignesh (2024)</a> compared NHL teams' points with expected points from MoneyPuck's data, using a Poisson model in place of the Pythagorean formula.</li>
+<li><a href="https://cursd.com/league/nhl">CURSD</a> ranks NHL teams by luck this season, and <a href="https://thehockeynews.com/news/latest-news/which-nhl-teams-are-due-for-positive-or-negative-regression-in-the-months-ahead">Ryan Lambert (2026)</a> looked at which teams are due to rise or fall. Both use expected goals.</li>
+<li>Earlier work with actual goals: <a href="https://www.degruyterbrill.com/document/doi/10.2202/1559-0410.1181/html">Cochran and Blackstock (2009)</a> and <a href="https://arxiv.org/abs/1208.1725">Dayaratna and Miller (2013)</a> tested the formula on the NHL, and <a href="https://dcsportsdork.com/2013/09/25/how-should-we-calculate-expected-points-in-the-nhl/">DC Sports Dork (2013)</a> subtracted the league average gap, as we do.</li>
 </ul>
-<p>This page puts expected goals into the formula, counts shootouts as ties and updates during the season. If we've missed earlier work, we'd like to credit it.</p></section>
+<p>Our version applies it to NHL teams, counts shootouts as ties and updates during the season. If we've missed someone, we'd like to credit them.</p></section>
 <section id="teams"><h2>Teams</h2>
 <p>The NHL's own standings, ranked by official points percentage. Shootout wins count as wins here, so the order can differ from Results vs. expected. Goals for and against are the NHL's totals divided by games played. They aren't adjusted for opponents.</p></section>
-<section id="articles"><h2>Articles</h2>
-<p>Articles mix the numbers with the people and stories behind them, so they include opinion. Numbers in an article are from the day it was published and don't change with the weekly updates.</p></section>
+{articles_note if HAS_ARTICLES else ''}
 <section id="updates"><h2>Updates</h2>
 <p>Standings refresh each Monday morning. Expected goals are added by hand once a week, because MoneyPuck asks for permission before automated downloads. The two can be a few days apart, so each tab shows its own date.</p></section>
 <section id="name"><h2>Why \u201cAverage Strength\u201d?</h2>
@@ -411,7 +412,9 @@ def teams_page(teams, through):
 
 
 def main():
+    global HAS_ARTICLES
     standings, cards, articles = load("standings"), load_cards(), load_articles("--drafts" in sys.argv)
+    HAS_ARTICLES = bool(articles)
     teams = [t for t in standings["teams"] if t["gp"]]
     if not teams:
         raise SystemExit("No team has played yet, so there is nothing to place on the rink")
@@ -424,7 +427,8 @@ def main():
     stamp = datetime.fromisoformat(standings["fetched"])
     updated = f"Updated {long_date(stamp.date().isoformat())}, {stamp.hour % 12 or 12}:{stamp:%M} {stamp:%p} Eastern."
     page("index.html", "Results vs. expected", home(teams, cards, scored, articles), updated)
-    page("articles.html", "Articles", articles_page(articles), updated)
+    if articles:
+        page("articles.html", "Articles", articles_page(articles), updated)
     for article in articles:
         page(article["url"] + "index.html", escape(article["title"]), article_page(article, articles), updated, "articles.html", article["summary"])
         shutil.copytree(article["folder"], OUT / article["url"], dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.md"))
