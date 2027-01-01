@@ -1,9 +1,22 @@
 document.documentElement.classList.add("js");
 
-// Rink: show a team's record on hover or focus
-const readout = document.querySelector(".readout");
-document.querySelectorAll(".team").forEach(team => {
-  for (const type of ["pointerenter", "focus"]) team.addEventListener(type, () => { readout.textContent = team.dataset.note; });
+// Rink: show a team's numbers for the chosen view. Clicking keeps the team selected.
+const readout = document.querySelector(".readout"), teams = [...document.querySelectorAll(".team")];
+let picked = null;
+const describe = abbr => {
+  const team = teams.find(t => t.dataset.team === abbr && !t.closest("[hidden]"));
+  if (team) readout.textContent = team.dataset.note;
+};
+const pick = abbr => {
+  picked = abbr;
+  teams.forEach(t => t.classList.toggle("picked", t.dataset.team === abbr));
+  describe(abbr);
+};
+teams.forEach(team => {
+  team.addEventListener("pointerenter", () => describe(team.dataset.team));
+  team.addEventListener("pointerleave", () => { if (picked) describe(picked); });
+  team.addEventListener("focus", () => describe(team.dataset.team));
+  team.addEventListener("click", event => { event.preventDefault(); pick(team.dataset.team); });
 });
 
 // Articles: filter by theme, and hide seasons with nothing left
@@ -22,7 +35,10 @@ document.querySelectorAll("[data-set]").forEach(button => button.addEventListene
   chosen[button.dataset.set] = button.dataset.to;
   button.parentElement.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === button));
   showViews();
+  if (picked) describe(picked);
+  else if (readout) readout.textContent = hint;
 }));
+const hint = readout?.textContent;
 showViews();
 
 // Tables: filter by conference, sort by column

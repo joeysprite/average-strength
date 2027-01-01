@@ -34,6 +34,7 @@ class Scoring(unittest.TestCase):
         self.assertAlmostEqual(table["AAA"]["pct"], 0.75)
         self.assertAlmostEqual(table["AAA"]["official"], 1.0)
         self.assertAlmostEqual(table["AAA"]["gap"], 0.65)
+        self.assertEqual((table["AAA"]["record"], table["BBB"]["record"]), ("2-0-0", "0-1-1"))
         self.assertAlmostEqual(sum(t["gap"] for t in table.values()), 0)
 
 

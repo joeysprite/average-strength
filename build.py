@@ -144,8 +144,8 @@ def rink(teams, unit, show, what, upright=False):
             parts.append(f'<text class="scale" x="{along:g}" y="{half_w + 28:g}" text-anchor="middle">{label}</text>')
     for team, along, across in sorted(placed, key=lambda p: -p[1]):
         x, y = xy(along, across)
-        note = f'{team["name"]}: {show(team["diff"])} {what}, {team["w"]}-{team["l"]}-{team["ot"]}'
-        parts.append(f'<a class="team {team["conference"].lower()}" href="teams.html#{team["abbr"]}" aria-label="{escape(note)}" '
+        note = team["note"]
+        parts.append(f'<a class="team {team["conference"].lower()}" href="teams.html#{team["abbr"]}" data-team="{team["abbr"]}" aria-label="{escape(note)}" '
                      f'data-note="{escape(note)}"><circle cx="{x:.1f}" cy="{y:.1f}" r="{DOT}"/>'
                      f'<image href="{escape(team["logo"])}" x="{x - 1.5 * LOGO:.1f}" y="{y - LOGO:.1f}" width="{3 * LOGO}" height="{2 * LOGO}" onerror="this.parentNode.classList.add(\'plain\')"/>'
                      f'<text x="{x:.1f}" y="{y + 4.5:.1f}" text-anchor="middle">{team["abbr"]}</text></a>')
@@ -266,21 +266,28 @@ def home(teams, cards, scored, articles):
 <p><a href="methods.html">How the comparison works</a></p></section>{coming}"""
 
     named = {t["abbr"]: t for t in teams}
-    ice = tables = ""
+    ice = tables = leads = ""
+    spans = {"season": "this season", "last20": "over the last 20 games", "last10": "over the last 10 games"}
     for view, view_name in VIEWS.items():
         for window, window_name in WINDOWS.items():
             table = scored["views"][view][window]
             tag = f'class="view" data-view="{view}" data-window="{window}"'
-            placed = [named[abbr] | {"diff": row["gap"]} for abbr, row in table.items()]
+            def note(name, row):
+                return (f'{name} {spans[window]}: {share(row["gap"], True)}. Points {share(row["pct"])}, expected {share(row["expected"])}. '
+                        f'xG {row["xgf"]:.2f} for, {row["xga"]:.2f} against{" at 5-on-5" if view == "5v5" else ""}. Record {row["record"]}.')
+
+            placed = [named[abbr] | {"diff": row["gap"], "note": note(named[abbr]["name"], row)} for abbr, row in table.items()]
+            top, best = max(table.items(), key=lambda item: item[1]["gap"])
+            leads += (f'<span {tag}>The {escape(named[top]["name"])} are furthest ahead {spans[window]}, at {share(best["gap"], True)} '
+                      f'{"at 5-on-5" if view == "5v5" else "in all situations"}, through {long_date(scored["through"])}.</span>')
             ice += f'<div {tag}>{rinks(placed, 0.01, lambda v: share(v, True), "points percentage vs. expected")}</div>'
             tables += (f'<div {tag}><h2>{window_name}, {view_name[0].lower() + view_name[1:]}</h2>'
                        f'{expected_table(table, named, window == "season")}</div>')
-    top, row = max(scored["views"]["all"]["season"].items(), key=lambda item: item[1]["gap"])
     return f"""<section class="hero"><h1>{title}</h1>
-<p class="lede">Teams on the plus side have more points than their expected goals (xG) suggest. Teams on the minus side have fewer. The {escape(named[top]["name"])} are furthest ahead this season, at {share(row["gap"], True)} in all situations through {long_date(scored["through"])}.</p>
+<p class="lede">Teams on the plus side have more points than their expected goals (xG) suggest. Teams on the minus side have fewer. {leads}</p>
 <div class="switches">{switch("view", VIEWS, "Expected goals from")}{switch("window", WINDOWS, "Games counted")}</div>
 {ice}
-<p class="readout" aria-live="polite">Pick a team to see its number.</p>
+<p class="readout" aria-live="polite">Pick a team to see its numbers, then switch views to compare.</p>
 <p class="key">Only the distance from the red line matters. Teams are spread across the ice so their logos don't overlap.</p></section>
 <section>{tables}
 <p class="after">Zero is typical for the league. A positive gap can come from goaltending, finishing, close wins or luck, so it isn't the same as being good. <a href="methods.html">How this works</a></p></section>{coming}"""

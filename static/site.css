@@ -42,7 +42,7 @@ footer { border-top: 1px solid var(--rule); padding-block: 20px 40px; color: var
 .scale { font-size: 17px; font-weight: 600; fill: var(--ink); }
 .team { cursor: pointer; outline: none; } .team circle { fill: transparent; stroke: none; }
 .team text { display: none; font-size: 12.5px; font-weight: 750; fill: var(--ink); pointer-events: none; }
-.team:is(:hover, :focus-visible) circle { fill: var(--crease); stroke: var(--ink); stroke-width: 2.5; }
+.team:is(:hover, :focus-visible, .picked) circle { fill: var(--crease); stroke: var(--ink); stroke-width: 2.5; }
 .team.plain circle { fill: #fff; stroke: var(--ink); stroke-width: 2.5; } .team.plain text { display: block; } .team.plain image { display: none; }
 .readout { min-height: 1.5em; margin: 14px 0 4px; font-weight: 650; }
 .key { margin: 0; color: var(--soft); font-size: .92rem; }
@@ -93,3 +93,4 @@ th[aria-sort] button { color: var(--ink); font-weight: 750; text-decoration: und
 .story blockquote { margin: 36px 0; padding: 0; font-family: var(--serif); font-size: 1.55rem; line-height: 1.35; color: var(--blue); }
 .more { max-width: 42rem; margin: 64px auto 0 !important; }
 .related { padding-left: 1.2em; } .related li { margin-bottom: 8px; }
+.readout { font-variant-numeric: tabular-nums; }

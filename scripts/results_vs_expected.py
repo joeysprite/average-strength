@@ -96,6 +96,13 @@ def points(game, team, winners):
     return late, late
 
 
+def record(games, team, winners):
+    """Official wins, losses, and overtime or shootout losses."""
+    wins = sum(points(g, team, winners)[1] == 2 for g in games)
+    late = sum(points(g, team, winners)[1] == 1 for g in games)
+    return f"{wins}-{len(games) - wins - late}-{late}"
+
+
 def score(teams, view, winners, last=None):
     table = {}
     for team, games in teams.items():
@@ -109,6 +116,7 @@ def score(teams, view, winners, last=None):
         table[team] = {
             "gp": n, "xgf": xgf / n, "xga": xga / n, "expected": xgf ** 2 / total if total else 0.5,
             "pct": sum(p[0] for p in earned) / (2 * n), "official": sum(p[1] for p in earned) / (2 * n),
+            "record": record(games, team, winners),
         }
     typical = sum(t["pct"] - t["expected"] for t in table.values()) / len(table)
     for row in table.values():
@@ -137,7 +145,7 @@ def main():
     if len(teams) != 32:
         raise SystemExit(f"Expected 32 teams in {season}, found {len(teams)}: {', '.join(sorted(teams))}")
     through, views = build(teams, shootout_winners(teams))
-    rounded = {v: {w: {t: {k: x if x is None else round(x, 5) for k, x in row.items()} for t, row in sorted(table.items())}
+    rounded = {v: {w: {t: {k: round(x, 5) if isinstance(x, float) else x for k, x in row.items()} for t, row in sorted(table.items())}
                    for w, table in windows.items()} for v, windows in views.items()}
     out = {"season": season, "through": through.isoformat(), "views": rounded}
     (DATA / "results_vs_expected.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
