@@ -42,7 +42,9 @@ footer { border-top: 1px solid var(--rule); padding-block: 20px 40px; color: var
 .scale { font-size: 17px; font-weight: 600; fill: var(--ink); }
 .team { cursor: pointer; outline: none; } .team circle { fill: transparent; stroke: none; }
 .team text { display: none; font-size: 12.5px; font-weight: 750; fill: var(--ink); pointer-events: none; }
-.team:is(:hover, :focus-visible, .picked) circle { fill: var(--crease); stroke: var(--ink); stroke-width: 2.5; }
+.team image { pointer-events: none; transform-box: fill-box; transform-origin: center; }
+.team:is(:hover, :focus-visible, .picked) circle { r: 32px; fill: var(--crease); stroke: var(--blue); stroke-width: 4; }
+.team:is(:hover, :focus-visible) image { transform: scale(1.12); }
 .team.plain circle { fill: #fff; stroke: var(--ink); stroke-width: 2.5; } .team.plain text { display: block; } .team.plain image { display: none; }
 .readout { min-height: 1.5em; margin: 14px 0 4px; font-weight: 650; }
 .key { margin: 0; color: var(--soft); font-size: .92rem; }

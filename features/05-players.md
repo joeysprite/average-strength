@@ -22,7 +22,9 @@ A filterable table of impact, value, offense, defense and box-score stats.
 - Hockey gives up to two assists on a goal, so keep first and second assists apart.
 - Show both directions: who he sets up, and who sets him up.
 - For a line or pairing: connections among its members, plus where the rest of their goals come from.
-- Related work (found, not yet read in full): "Whose Point is it Anyway?" (Towards Data Science), and a Patrick Kane goal network at malteranalytics.github.io/nhl-analysis.
+- A web for every player, with filters: power play, penalty kill, 5-on-5, overtime, playoffs (Joe, January 1, 2027).
+- The NHL feed has what the filters need: scorer and assists, players on the ice for each side, period, and whether it's a playoff game. One game checked so far.
+- Related work: still needed. Two earlier finds had links that don't open, so don't cite them.
 
 ## Data
 

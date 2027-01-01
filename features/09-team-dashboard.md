@@ -13,7 +13,7 @@ Joe's framing (January 1, 2027): show the overall health of a team, on its own p
 ## Suggested elements (not decided)
 
 1. Where they are: gap, points percentage, expected share, and the trend.
-2. Why: the gap split into goaltending, finishing and everything else.
+2. Why: goals saved above expected, and its trend.
 3. How they're playing: xG for and against at 5-on-5, on the power play and on the penalty kill, ranked.
 4. What to address: the weakest areas, marked by whether each tends to last or fade.
 

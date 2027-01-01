@@ -9,8 +9,8 @@ gap = points percentage - expected - the league average of that difference.
 The scored points percentage counts a shootout as a tie (1 point each). Official
 points are saved for reference and don't affect the gap.
 
-The gap is also split into three parts that add up to it: goaltending, finishing and
-everything else. See split().
+It also works out goals saved above expected: xG against minus goals against, with empty-net
+play left out.
 
 The input is MoneyPuck's game-level file for all teams (https://moneypuck.com/data.htm).
 Download it by hand: automated downloads need MoneyPuck's permission. Only team
@@ -47,9 +47,9 @@ def read_games(path):
             team, game_id = CODES.get(row["team"], row["team"]), int(row["gameId"])
             game = rows.setdefault((team, game_id), {"id": game_id})
             if row["situation"] in MANNED:
-                numbers = [float(row[c]) for c in ("goalsFor", "goalsAgainst", "xGoalsFor", "xGoalsAgainst")]
+                numbers = [float(row[c]) for c in ("goalsAgainst", "xGoalsAgainst")]
                 for view in ("all", "5v5") if row["situation"] == "5on5" else ("all",):
-                    manned = game.setdefault("manned", {"all": [0] * 4, "5v5": [0] * 4})
+                    manned = game.setdefault("manned", {"all": [0, 0], "5v5": [0, 0]})
                     manned[view] = [a + b for a, b in zip(manned[view], numbers)]
             if row["situation"] not in SITUATIONS:
                 continue
@@ -114,24 +114,8 @@ def record(games, team, winners):
     return f"{wins}-{len(games) - wins - late}-{late}"
 
 
-def pythagorean(made, allowed):
-    return made ** 2 / (made ** 2 + allowed ** 2) if made or allowed else 0.5
-
-
-def split(xgf, xga, finished, saved):
-    """How much goaltending and finishing each move the expected share.
-
-    Swap one side at a time from chances to goals, in both orders, and average.
-    `finished` is goals scored above xG, and `saved` is goals prevented below xG.
-    """
-    scored, allowed = max(xgf + finished, 0), max(xga - saved, 0)
-    neither, both = pythagorean(xgf, xga), pythagorean(scored, allowed)
-    goalie, shooters = pythagorean(xgf, allowed), pythagorean(scored, xga)
-    return ((goalie - neither) + (both - shooters)) / 2, ((shooters - neither) + (both - goalie)) / 2
-
-
 def score(teams, view, winners, last=None):
-    table, manned = {}, {}
+    table = {}
     for team, games in teams.items():
         games = games[-last:] if last else games
         if not games:
@@ -140,28 +124,15 @@ def score(teams, view, winners, last=None):
         xgf, xga = (sum(g[view][side] for g in games) for side in (0, 1))
         earned = [points(g, team, winners) for g in games]
         table[team] = {
-            "gp": n, "xgf": xgf / n, "xga": xga / n, "expected": pythagorean(xgf, xga),
+            "gp": n, "xgf": xgf / n, "xga": xga / n, "expected": xgf ** 2 / (xgf ** 2 + xga ** 2) if xgf or xga else 0.5,
             "pct": sum(p[0] for p in earned) / (2 * n), "official": sum(p[1] for p in earned) / (2 * n),
             "record": record(games, team, winners),
         }
-        manned[team] = [sum(g["manned"][view][i] for g in games) for i in range(4)]
-    goals, chances = (sum(m[i] for m in manned.values()) for i in (1, 3))
-    rate = goals / chances if chances else 1  # league goals per xG, so the average team saves zero
-    for team, row in table.items():
-        gf, ga, xf, xa = manned[team]
-        finished, saved = gf - rate * xf, rate * xa - ga
-        n = row["gp"]
-        row["goalie"], row["finish"] = split(row["xgf"] * n, row["xga"] * n, finished, saved)
-        row["saved"], row["finished"] = saved / n, finished / n
+        allowed, faced = (sum(g["manned"][view][i] for g in games) for i in (0, 1))
+        table[team] |= {"faced": faced / len(games), "allowed": allowed / len(games), "saved": (faced - allowed) / len(games)}
     typical = sum(t["pct"] - t["expected"] for t in table.values()) / len(table)
     for row in table.values():
         row["gap"] = row["pct"] - row["expected"] - typical
-    for part in ("goalie", "finish"):
-        average = sum(row[part] for row in table.values()) / len(table)
-        for row in table.values():
-            row[part] -= average
-    for row in table.values():
-        row["rest"] = row["gap"] - row["goalie"] - row["finish"]
     return table
 
 

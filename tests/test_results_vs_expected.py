@@ -8,12 +8,12 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-from results_vs_expected import points, score, split
+from results_vs_expected import points, score
 
 
 def game(number, goals, xg, seconds=3600):
     return {"id": number, "date": date(2026, 10, number), "goals": goals, "seconds": seconds, "all": xg, "5v5": xg,
-            "manned": {view: [*goals, *xg] for view in ("all", "5v5")}}
+            "manned": {view: [goals[1], xg[1]] for view in ("all", "5v5")}}
 
 
 class Scoring(unittest.TestCase):
@@ -38,13 +38,8 @@ class Scoring(unittest.TestCase):
         self.assertEqual((table["AAA"]["record"], table["BBB"]["record"]), ("2-0-0", "0-1-1"))
         self.assertAlmostEqual(sum(t["gap"] for t in table.values()), 0)
         for row in table.values():
-            self.assertAlmostEqual(row["goalie"] + row["finish"] + row["rest"], row["gap"])
+            self.assertAlmostEqual(row["saved"], row["faced"] - row["allowed"])
 
-    def test_split(self):
-        goalie, finish = split(100, 100, 0, 20)  # only the goalie beat expectations
-        self.assertAlmostEqual(goalie, 100 ** 2 / (100 ** 2 + 80 ** 2) - 0.5)
-        self.assertAlmostEqual(finish, 0)
-        self.assertEqual(split(100, 100, 0, 0), (0, 0))
 
 
 if __name__ == "__main__":

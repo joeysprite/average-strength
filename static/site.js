@@ -27,7 +27,7 @@ document.querySelectorAll("button[data-theme]").forEach((button, _, all) => butt
 }));
 
 // Switches: show only the chosen view, such as 5-on-5 over the last 10 games
-const views = document.querySelectorAll(".view"), chosen = { view: "all", window: "season", part: "gap" };
+const views = document.querySelectorAll(".view"), chosen = { view: "all", window: "season", show: "team" };
 const showViews = () => views.forEach(el => {
   el.hidden = Object.keys(chosen).some(key => key in el.dataset && el.dataset[key] !== chosen[key]);
 });
