@@ -18,7 +18,11 @@ A filterable table of impact, value, offense, defense and box-score stats.
 - Then a regularized plus-minus model, which needs shift data.
 - Filter by position, team and minutes.
 
-- Let the reader pick a player, a line or a defense pairing and generate a picture for it. Joe likes the style of https://x.com/michsthoops/status/2135460058955997530 (a still image, no video). Needs a screenshot from him, because the post couldn't be opened.
+- **Assist web:** pick a player, a line or a defense pairing and get a still picture. Joe's reference is a basketball "career assist web" from @michsthoops (https://x.com/michsthoops/status/2135460058955997530): the player in the middle, a line to each teammate he sets up, a count on each teammate, former teammates faded, and a top-five list below. Use the idea, with our own design.
+- Hockey gives up to two assists on a goal, so keep first and second assists apart.
+- Show both directions: who he sets up, and who sets him up.
+- For a line or pairing: connections among its members, plus where the rest of their goals come from.
+- Related work (found, not yet read in full): "Whose Point is it Anyway?" (Towards Data Science), and a Patrick Kane goal network at malteranalytics.github.io/nhl-analysis.
 
 ## Data
 
