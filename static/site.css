@@ -92,3 +92,4 @@ th[aria-sort] button { color: var(--ink); font-weight: 750; text-decoration: und
 .story figure { margin: 32px 0; } figcaption { margin-top: 8px; color: var(--soft); font-size: .95rem; line-height: 1.45; }
 .story blockquote { margin: 36px 0; padding: 0; font-family: var(--serif); font-size: 1.55rem; line-height: 1.35; color: var(--blue); }
 .more { max-width: 42rem; margin: 64px auto 0 !important; }
+.related { padding-left: 1.2em; } .related li { margin-bottom: 8px; }

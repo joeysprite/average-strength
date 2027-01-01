@@ -15,3 +15,4 @@
 - Its own site with shared touches: fonts, background, menu and pills follow the portfolio's `custom.scss`. The rink and its red and blue are ours. Don't add the portfolio's teal.
 - There is no Games tab. Joe doesn't want one.
 - Articles are Joe's own writing and storytelling, grouped by season and filtered by recurring themes. Help edit; don't publish invented quotes, scenes or facts.
+- Before drafting any article or analysis page, search for published work on the same or a similar topic. Tell Joe what you found, including anything that already answers the question, and credit it under "Related work". Open each source before describing it. Never claim to be first.

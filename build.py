@@ -172,8 +172,11 @@ def load_articles(drafts=False):
             raise SystemExit(f"{where}: theme '{article['theme']}' isn't in the themes list in site.toml")
         if "\u00f7" in body:
             raise SystemExit(f"{where}: uses the division sign. Write the formula between $$ marks instead")
-        if article.get("draft") == "true" and not drafts:
-            continue
+        if article.get("draft") == "true":
+            if not drafts:
+                continue
+        elif not re.search(r"^## Related work\s*\n+\s*\S", body, flags=re.M):
+            raise SystemExit(f"{where}: needs a '## Related work' section crediting earlier articles on the topic")
         day = date.fromisoformat(article["date"])
         start = day.year if day.month >= 8 else day.year - 1  # a season runs from August to July
         articles.append(article | {"body": body, "folder": path.parent, "season": f"{start}-{(start + 1) % 100:02d}",
@@ -351,7 +354,17 @@ def methods_page(scored, names):
 <p><b>The switches.</b> \u201c5-on-5 only\u201d changes the xG, not the points. Points always come from the whole game, so that gap also includes special teams, overtime and empty-net goals. The last 20 and last 10 games are each team's own most recent games.</p>
 <p><b>What it can't tell you.</b> A gap doesn't say why. Goaltending, finishing, close-game results and luck all end up in it. It isn't adjusted for schedule strength, and a 10-game gap can swing on a single result. It describes what has happened and isn't a forecast.</p>
 <p><b>How it held up in the past.</b> We checked the nine full 82-game seasons from 2015-16 to 2025-26, 282 team seasons in all, splitting each at game 41. A team's gap in the first half had a correlation of only .32 with its gap in the second half, so most of a gap tends to fade. On its own, expected share predicted second-half results about as well as the standings did (.56 against .59).</p>
-<p>The method comes from <a href="https://github.com/joeysprite/Sports-Analytics/blob/main/NHL/pythagorean%20expectation.ipynb">this notebook</a>, which also tests it on past seasons. The site's version is <a href="https://github.com/joeysprite/average-strength/blob/main/scripts/results_vs_expected.py">here</a>.</p></section>
+<p>The method comes from <a href="https://github.com/joeysprite/Sports-Analytics/blob/main/NHL/pythagorean%20expectation.ipynb">this notebook</a>, which also tests it on past seasons. The site's version is <a href="https://github.com/joeysprite/average-strength/blob/main/scripts/results_vs_expected.py">here</a>.</p>
+<h3>Related work</h3>
+<p>We didn't come up with the idea of comparing NHL results with a Pythagorean expectation. These came first:</p>
+<ul class="related">
+<li><a href="https://www.degruyterbrill.com/document/doi/10.2202/1559-0410.1181/html">Cochran and Blackstock (2009)</a> and <a href="https://arxiv.org/abs/1208.1725">Dayaratna and Miller (2013)</a> tested Bill James's baseball formula on the NHL and found that it fits.</li>
+<li><a href="https://dcsportsdork.com/2013/09/25/how-should-we-calculate-expected-points-in-the-nhl/">DC Sports Dork (2013)</a> compared points with a Pythagorean expectation and subtracted the league average gap, as we do, using actual goals.</li>
+<li><a href="https://thehockeywriters.com/analytics-predicting-measuring-nhl-success/">The Hockey Writers</a> used goals at midseason to find teams playing above or below expectation.</li>
+<li><a href="https://cursd.com/league/nhl">CURSD</a> ranks NHL teams by luck this season, using MoneyPuck's expected goals among other signals.</li>
+<li><a href="https://thehockeynews.com/news/latest-news/which-nhl-teams-are-due-for-positive-or-negative-regression-in-the-months-ahead">Ryan Lambert at The Hockey News (November 2026)</a> looked at which teams were due to rise or fall, using shooting and save percentages and expected goals.</li>
+</ul>
+<p>This page puts expected goals into the formula, counts shootouts as ties and updates during the season. If we've missed earlier work, we'd like to credit it.</p></section>
 <section id="teams"><h2>Teams</h2>
 <p>The NHL's own standings, ranked by official points percentage. Shootout wins count as wins here, so the order can differ from Results vs. expected. Goals for and against are the NHL's totals divided by games played. They aren't adjusted for opponents.</p></section>
 <section id="articles"><h2>Articles</h2>

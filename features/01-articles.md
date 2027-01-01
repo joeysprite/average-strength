@@ -17,6 +17,7 @@ No equivalent. This is ours.
 - Written by Joe, not generated from data.
 - Themes return within a season and from one season to the next, so each article links to earlier ones on the same theme.
 - Articles are grouped by season and filtered by theme.
+- Every article credits earlier published work on the same or a similar topic, and says what it adds.
 - Numbers are from the day of publishing. Say so in the article.
 
 ## Data

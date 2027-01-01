@@ -35,7 +35,8 @@ Scores follow the method in [Sports-Analytics](https://github.com/joeysprite/Spo
 2. Write in `index.md`. Put pictures in the same folder.
 3. Use a theme from the `themes` list in `site.toml`, or add a new one there.
 4. Keep `draft: true` while you work. Run `python build.py --drafts` to see it on your computer.
-5. Delete the `draft` line to publish. Drafts stay off the site, but anything uploaded to this public repository can be read on GitHub.
+5. Search for earlier articles on the topic and credit them under `## Related work`. The site won't build a published article without that section.
+6. Delete the `draft` line to publish. Drafts stay off the site, but anything uploaded to this public repository can be read on GitHub.
 
 ## Where things are
 

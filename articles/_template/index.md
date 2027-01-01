@@ -19,3 +19,9 @@ Write normally. Leave a blank line between paragraphs. Make words **bold** or *i
 Formulas go between double dollar signs:
 
 $$\frac{\text{points earned}}{2 \times \text{games played}}$$
+
+## Related work
+
+Who has already written about this, and what did they find? Link each one and say what this article adds or does differently. If a search finds nothing close, say so.
+
+- [Author, "Title" (outlet, year)](https://example.com): what they found.
