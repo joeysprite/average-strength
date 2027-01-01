@@ -8,6 +8,10 @@ summary: How much each trade or signing adds to, or takes from, a team.
 
 Did this move make the team better?
 
+## Scope
+
+Trades and signings only. Call-ups are out of scope (Joe, January 1, 2027).
+
 ## Two different questions
 
 - **On paper:** the value coming in minus the value going out, adjusted for minutes. Needs a number for every player.
@@ -34,4 +38,4 @@ Player values, which are on hold in the Players card.
 
 ## Decide first
 
-- Trades only, or signings, call-ups and injuries too?
+- Which comes first: value on paper, or what happened in practice?

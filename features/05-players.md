@@ -18,6 +18,8 @@ A filterable table of impact, value, offense, defense and box-score stats.
 - Then a regularized plus-minus model, which needs shift data.
 - Filter by position, team and minutes.
 
+- Let the reader pick a player, a line or a defense pairing and generate a picture for it. Joe likes the style of https://x.com/michsthoops/status/2135460058955997530 (a still image, no video). Needs a screenshot from him, because the post couldn't be opened.
+
 ## Data
 
 - NHL play-by-play and shift data.

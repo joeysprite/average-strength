@@ -94,3 +94,4 @@ th[aria-sort] button { color: var(--ink); font-weight: 750; text-decoration: und
 .more { max-width: 42rem; margin: 64px auto 0 !important; }
 .related { padding-left: 1.2em; } .related li { margin-bottom: 8px; }
 .readout { font-variant-numeric: tabular-nums; }
+.choice > span { display: block; margin-bottom: 6px; color: var(--soft); font-size: .95rem; }

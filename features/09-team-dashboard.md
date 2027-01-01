@@ -1,12 +1,14 @@
 ---
 title: Team dashboard
 status: planned
-summary: One page per team. How they're playing, why their results differ, and what needs attention.
+summary: The overall health of each team, and whether it needs to do something.
 ---
 
 ## Question it answers
 
-How is this team playing, and what should it fix?
+Does this team need to do something?
+
+Joe's framing (January 1, 2027): show the overall health of a team, on its own page.
 
 ## Suggested elements (not decided)
 
@@ -29,5 +31,4 @@ Goaltending vs. chances.
 
 ## Decide first
 
-- Who is it for: a fan, or someone running a team?
 - Which elements stay?

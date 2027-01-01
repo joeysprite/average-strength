@@ -5,7 +5,7 @@ const readout = document.querySelector(".readout"), teams = [...document.querySe
 let picked = null;
 const describe = abbr => {
   const team = teams.find(t => t.dataset.team === abbr && !t.closest("[hidden]"));
-  if (team) readout.textContent = team.dataset.note;
+  if (team) readout.textContent = team.getAttribute("aria-label");
 };
 const pick = abbr => {
   picked = abbr;
@@ -27,9 +27,9 @@ document.querySelectorAll("button[data-theme]").forEach((button, _, all) => butt
 }));
 
 // Switches: show only the chosen view, such as 5-on-5 over the last 10 games
-const views = document.querySelectorAll(".view"), chosen = { view: "all", window: "season" };
+const views = document.querySelectorAll(".view"), chosen = { view: "all", window: "season", part: "gap" };
 const showViews = () => views.forEach(el => {
-  el.hidden = el.dataset.view !== chosen.view || Boolean(el.dataset.window) && el.dataset.window !== chosen.window;
+  el.hidden = Object.keys(chosen).some(key => key in el.dataset && el.dataset[key] !== chosen[key]);
 });
 document.querySelectorAll("[data-set]").forEach(button => button.addEventListener("click", () => {
   chosen[button.dataset.set] = button.dataset.to;

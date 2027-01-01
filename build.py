@@ -25,6 +25,8 @@ NAV = [("Results vs. expected", "index.html"), ("Articles", "articles.html"), ("
 VIEWS = {"all": "All situations", "5v5": "5-on-5 only"}
 WINDOWS = {"season": "Season", "last20": "Last 20 games", "last10": "Last 10 games"}
 
+PARTS = {"gap": "Full gap", "goalie": "Goaltending", "finish": "Finishing", "rest": "Everything else"}
+
 
 def load(name):
     return json.loads((ROOT / "data" / f"{name}.json").read_text(encoding="utf-8"))
@@ -44,7 +46,7 @@ def share(value, sign=False):
 def switch(name, options, label):
     buttons = "".join(f'<button data-set="{name}" data-to="{key}" aria-pressed="{"true" if i == 0 else "false"}">{text}</button>'
                       for i, (key, text) in enumerate(options.items()))
-    return f'<div class="filter" role="group" aria-label="{label}">{buttons}</div>'
+    return f'<div class="choice"><span>{label}</span><div class="filter" role="group" aria-label="{label}">{buttons}</div></div>'
 
 
 def long_date(iso):
@@ -92,10 +94,10 @@ FT, DOT = 5, 23  # DOT: half the space each logo gets
 LOGO = 27  # half the height of a logo image, which has its own margin
 
 
-def place(teams, unit):
+def place(teams, unit, blue=None):
     """Exact position along the ice; stacked across it only so labels don't collide."""
     biggest = max(abs(t["diff"]) for t in teams)
-    blue = max(1, math.ceil(biggest / 3.4 / unit)) * unit  # the value at each blue line
+    blue = blue or max(1, math.ceil(biggest / 3.4 / unit)) * unit  # the value at each blue line
     placed = []
     for team in sorted(teams, key=lambda t: abs(t["diff"])):
         along = team["diff"] / blue * 25 * FT
@@ -109,9 +111,9 @@ def place(teams, unit):
     return blue, placed
 
 
-def rink(teams, unit, show, what, upright=False):
+def rink(teams, unit, show, what, blue=None, middle="Aligned", upright=False):
     """Place teams by their `diff`. Center ice is 0,0. `upright` turns the ice for phones, with the best teams at the top."""
-    blue, placed = place(teams, unit)
+    blue, placed = place(teams, unit, blue)
     half_l, half_w = 100 * FT, 42.5 * FT
     xy = (lambda a, c: (c, -a)) if upright else (lambda a, c: (a, c))
 
@@ -138,7 +140,7 @@ def rink(teams, unit, show, what, upright=False):
 
     for value in (-blue, 0, blue):
         along = value / blue * 25 * FT
-        label = "Aligned" if value == 0 else show(value)
+        label = middle if value == 0 else show(value)
         if upright:
             parts.append(f'<text class="scale" x="{-half_w - 10:g}" y="{-along + 5:g}" text-anchor="end">{label}</text>')
         else:
@@ -146,8 +148,7 @@ def rink(teams, unit, show, what, upright=False):
     for team, along, across in sorted(placed, key=lambda p: -p[1]):
         x, y = xy(along, across)
         note = team["note"]
-        parts.append(f'<a class="team {team["conference"].lower()}" href="teams.html#{team["abbr"]}" data-team="{team["abbr"]}" aria-label="{escape(note)}" '
-                     f'data-note="{escape(note)}"><circle cx="{x:.1f}" cy="{y:.1f}" r="{DOT}"/>'
+        parts.append(f'<a class="team {team["conference"].lower()}" href="teams.html#{team["abbr"]}" data-team="{team["abbr"]}" aria-label="{escape(note)}"><circle cx="{x:.1f}" cy="{y:.1f}" r="{DOT}"/>'
                      f'<image href="{escape(team["logo"])}" x="{x - 1.5 * LOGO:.1f}" y="{y - LOGO:.1f}" width="{3 * LOGO}" height="{2 * LOGO}" onerror="this.parentNode.classList.add(\'plain\')"/>'
                      f'<text x="{x:.1f}" y="{y + 4.5:.1f}" text-anchor="middle">{team["abbr"]}</text></a>')
     pad = (62, 8, 12, 8) if upright else (8, 8, 8, 40)  # left, top, right, bottom
@@ -267,29 +268,60 @@ def home(teams, cards, scored, articles):
     named = {t["abbr"]: t for t in teams}
     ice = tables = leads = ""
     spans = {"season": "this season", "last20": "over the last 20 games", "last10": "over the last 10 games"}
+    means = {"gap": "Teams on the plus side have more points than their expected goals (xG) suggest. Teams on the minus side have fewer.",
+             "goalie": "How much of each team's gap comes from its goalies: the goals they saved or let in, compared with the chances they faced.",
+             "finish": "How much of each team's gap comes from its shooters: the goals they scored, compared with the chances they had.",
+             "rest": "What's left of each team's gap after goaltending and finishing: close games, overtime, empty nets and luck."}
+    best_at = {"gap": "are furthest ahead", "goalie": "have gained the most from goaltending",
+               "finish": "have gained the most from finishing", "rest": "have gained the most from everything else"}
+    middles = {"gap": title, "goalie": "On the red line, goaltending is league average",
+               "finish": "On the red line, finishing is league average", "rest": "On the red line, everything else is league average"}
+    heads = "".join(f'<span class="view" data-part="{part}"{"" if part == "gap" else " hidden"}>{text}</span>' for part, text in middles.items())
     for view, view_name in VIEWS.items():
         for window, window_name in WINDOWS.items():
             table = scored["views"][view][window]
-            tag = f'class="view" data-view="{view}" data-window="{window}"'
-            def note(name, row):
-                return (f'{name} {spans[window]}: {share(row["gap"], True)}. Points {share(row["pct"])}, expected {share(row["expected"])}. '
-                        f'xG {row["xgf"]:.2f} for, {row["xga"]:.2f} against{" at 5-on-5" if view == "5v5" else ""}. Record {row["record"]}.')
+            blue = place([named[abbr] | {"diff": row["gap"]} for abbr, row in table.items()], 0.01)[0]
+            at = "at 5-on-5" if view == "5v5" else "in all situations"
 
-            placed = [named[abbr] | {"diff": row["gap"], "note": note(named[abbr]["name"], row)} for abbr, row in table.items()]
-            top, best = max(table.items(), key=lambda item: item[1]["gap"])
-            leads += (f'<span {tag}>The {escape(named[top]["name"])} are furthest ahead {spans[window]}, at {share(best["gap"], True)} '
-                      f'{"at 5-on-5" if view == "5v5" else "in all situations"}, through {long_date(scored["through"])}.</span>')
-            ice += f'<div {tag}>{rinks(placed, 0.01, lambda v: share(v, True), "points percentage vs. expected")}</div>'
-            tables += (f'<div {tag}><h2>{window_name}, {view_name[0].lower() + view_name[1:]}</h2>'
-                       f'{expected_table(table, named, window == "season")}</div>')
-    return f"""<section class="hero"><h1>{title}</h1>
-<p class="lede">Teams on the plus side have more points than their expected goals (xG) suggest. Teams on the minus side have fewer. {leads}</p>
-<div class="switches">{switch("view", VIEWS, "Expected goals from")}{switch("window", WINDOWS, "Games counted")}</div>
+            def note(abbr, part):
+                name, row = named[abbr]["name"], table[abbr]
+                start = f'{name} {spans[window]}: {share(row["gap"], True)}. '
+                if part == "gap":
+                    return start + (f'Points {share(row["pct"])}, expected {share(row["expected"])}. xG {row["xgf"]:.2f} for, {row["xga"]:.2f} against'
+                                    f'{" at 5-on-5" if view == "5v5" else ""}. Record {row["record"]}.')
+                return start + (f'Goaltending {share(row["goalie"], True)}, finishing {share(row["finish"], True)}, everything else {share(row["rest"], True)}. '
+                                f'Goals a game vs. chances: saved {signed(row["saved"])}, scored {signed(row["finished"])}.')
+
+            for part, part_name in PARTS.items():
+                tag = f'class="view" data-view="{view}" data-window="{window}" data-part="{part}"{"" if (view, window, part) == ("all", "season", "gap") else " hidden"}'
+                placed = [named[abbr] | {"diff": row[part], "note": note(abbr, part)} for abbr, row in table.items()]
+                top, best = max(table.items(), key=lambda item: item[1][part])
+                leads += (f'<span {tag}>{means[part]} The {escape(named[top]["name"])} {best_at[part]} {spans[window]}, at {share(best[part], True)} '
+                          f'{at}, through {long_date(scored["through"])}.</span>')
+                args = (placed, 0.01, lambda v: share(v, True), f"{part_name.lower()}, in points percentage", blue, "Aligned" if part == "gap" else "Average")
+                ice += f'<div {tag}>{rinks(*args)}</div>'
+                body = expected_table(table, named, window == "season") if part == "gap" else split_table(table, named, part)
+                extra = "" if part == "gap" else f": {part_name.lower()}"
+                tables += f'<div {tag}><h2>{window_name}, {view_name[0].lower() + view_name[1:]}{extra}</h2>{body}</div>'
+    return f"""<section class="hero"><h1>{heads}</h1>
+<p class="lede">{leads}</p>
+<div class="switches">{switch("part", PARTS, "Explain the gap")}{switch("view", VIEWS, "Chances from")}{switch("window", WINDOWS, "Games")}</div>
 {ice}
 <p class="readout" aria-live="polite">Pick a team to see its numbers, then switch views to compare.</p>
 <p class="key">Only the distance from the red line matters. Teams are spread across the ice so their logos don't overlap.</p></section>
 <section>{tables}
-<p class="after">Zero is typical for the league. A positive gap can come from goaltending, finishing, close wins or luck, so it isn't the same as being good. <a href="methods.html">How this works</a></p></section>{coming}"""
+<p class="after">Zero is typical for the league. Goaltending, finishing and everything else add up to the full gap. A positive gap isn't the same as being good. <a href="methods.html#explain">How this works</a></p></section>{coming}"""
+
+
+def split_table(table, named, part):
+    head = [("Rank", 1), ("Team", 1), ("Full gap", 0), ("Goaltending", 0), ("Finishing", 0), ("Everything else", 0),
+            ("Goals saved a game", 0), ("Goals above xG a game", 0)]
+    rows = ""
+    for rank, (abbr, row) in enumerate(sorted(table.items(), key=lambda item: -item[1][part]), 1):
+        cells = [(rank, rank), None] + [(row[k], f"<b>{share(row[k], True)}</b>" if k == part else share(row[k], True)) for k in PARTS]
+        cells += [(row["saved"], signed(row["saved"])), (row["finished"], signed(row["finished"]))]
+        rows += "<tr>" + team_cells(cells, named[abbr]["name"]) + "</tr>"
+    return sortable(head, rows)
 
 
 def expected_table(table, named, season):
@@ -363,6 +395,20 @@ def methods_page(scored, names):
 <p><b>What it can't tell you.</b> A gap doesn't say why. Goaltending, finishing, close-game results and luck all end up in it. It isn't adjusted for schedule strength, and a 10-game gap can swing on a single result. It describes what has happened and isn't a forecast.</p>
 <p><b>How it held up in the past.</b> We checked the nine full 82-game seasons from 2015-16 to 2025-26, 282 team seasons in all, splitting each at game 41. A team's gap in the first half had a correlation of only .32 with its gap in the second half, so most of a gap tends to fade. On its own, expected share predicted second-half results about as well as the standings did (.56 against .59).</p>
 <p>The method comes from <a href="https://github.com/joeysprite/Sports-Analytics/blob/main/NHL/pythagorean%20expectation.ipynb">this notebook</a>, which also tests it on past seasons. The site's version is <a href="https://github.com/joeysprite/average-strength/blob/main/scripts/results_vs_expected.py">here</a>.</p>
+<h3 id="explain">Explaining the gap</h3>
+<p>The \u201cExplain the gap\u201d switch splits each team's gap into three parts that add up to it.</p>
+<p><b>Goaltending</b> starts with goals saved: how many goals a league-average team would have allowed on the same chances, minus how many it allowed.</p>
+{formula(words("Saved") + EQ + "<msub><mi>xG</mi><mtext>against</mtext></msub><mo>\u00d7</mo>" + frac(words("league goals"), words("league xG")) + MINUS + words("goals against"))}
+<p><b>Finishing</b> is the same idea for shooters: goals scored minus what a league-average team would have scored on the same chances.</p>
+<p>To turn goals into points percentage, we put them into the expected share formula in place of the xG on that side, and see how far the share moves. We do this in both orders, goalies first and shooters first, and average the two.</p>
+<p><b>Everything else</b> is what remains: close games, overtime, empty nets and luck. Goaltending and finishing leave out empty-net play. In the 5-on-5 view, special teams also fall into this part.</p>
+<div class="scroll"><table><thead><tr><th>Part</th><th class="num">Share of the gap</th><th class="num">Odd vs. even games</th><th class="num">Next season</th></tr></thead><tbody>
+<tr><th scope="row">Goaltending</th><td class="num">38%</td><td class="num">.23</td><td class="num">.15</td></tr>
+<tr><th scope="row">Finishing</th><td class="num">35%</td><td class="num">.22</td><td class="num">.25</td></tr>
+<tr><th scope="row">Everything else</th><td class="num">27%</td><td class="num">.02</td><td class="num">.03</td></tr></tbody></table></div>
+<p>That covers the same 282 team seasons, in all situations. The last two columns are correlations, where 1 would mean a team's number repeats exactly. Goaltending and finishing repeat a little. Everything else barely does. At 5-on-5, where it includes special teams, it carries into the next season about as much as goaltending does (both .13).</p>
+<p><b>What it can't tell you.</b> Goals saved depends on MoneyPuck's xG model, and its <a href="https://moneypuck.com/about.htm">published list of inputs</a> doesn't mention screens. A team that makes shots harder in ways the model misses will look like it has better goalies.</p>
+<p>Goals saved above expected is a standard goalie statistic, and <a href="https://hockeystats.com/about/team-cards">HockeyStats.com</a> ranks teams on both goaltending and finishing. Ours turns them into standings terms.</p>
 <h3>Where the idea came from</h3>
 <p>Joe learned about Pythagorean expectation in a Coursera course. Thinking it over afterward, he had the idea of using expected goals in place of actual goals. He published it in December 2022 as <a href="https://medium.com/@joeferstle/going-into-2023-which-nhl-teams-will-fade-who-could-surge-fcb884c53271">Going into 2023, which NHL teams might fade? Who could surge?</a>, with the same formula, MoneyPuck's data and shootouts counted as ties.</p>
 <p>The following April he <a href="https://medium.com/@joeferstle/revisiting-my-mid-season-nhl-predictions-516b78c0a243">checked how his picks turned out</a>. By his count, three of the five teams went the way he expected. The Bruins were the big miss: picked to fade, they finished with the league's best record.</p>
