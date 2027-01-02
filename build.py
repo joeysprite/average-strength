@@ -407,7 +407,7 @@ def methods_page(scored, names):
     articles_note = """<section id="articles"><h2>Articles</h2>
 <p>Articles mix the numbers with the people and stories behind them, so they include opinion. Numbers in an article are from the day it was published and don't change with the weekly updates.</p></section>"""
     return f"""<h1>Methods</h1><p class="lede">What each tab shows, where its numbers come from and what they can't tell you.</p>
-<nav class="jump" aria-label="On this page"><a href="#expected">Results vs. expected</a><a href="#teams">Teams</a>{'<a href="#articles">Articles</a>' if HAS_ARTICLES else ""}<a href="#updates">Updates</a><a href="#name">Why \u201cAverage Strength\u201d?</a></nav>
+<nav class="jump" aria-label="On this page"><a href="#expected">Results vs. expected</a><a href="#line">The regression line</a><a href="#goaltending">Goaltending</a><a href="#idea">Where the idea came from</a><a href="#teams">Teams</a>{'<a href="#articles">Articles</a>' if HAS_ARTICLES else ""}<a href="#updates">Updates</a><a href="#name">Why \u201cAverage Strength\u201d?</a></nav>
 <div class="methods">
 <section id="expected"><h2>Results vs. expected</h2>
 <p><b>What it asks.</b> Has a team earned more or fewer points than the quality of its chances, for and against, would suggest?</p>
@@ -417,6 +417,7 @@ def methods_page(scored, names):
 <p><b>Points percentage.</b> A team can earn at most two points a game:</p>
 {formula(words("Points %") + EQ + frac(words("points earned"), "<mn>2</mn><mo>\u00d7</mo>" + words("games played")))}
 <p>We count a shootout as a tie, one point each. Overtime results count as usual. Official points percentage has its own column and isn't used in the score.</p>
+<h3 id="line">The regression line</h3>
 <p><b>Expected points percentage.</b> We fit a regression line through this season's 32 teams, with expected share across and points percentage up. The line shows the points percentage that usually goes with each expected share this season. Overtime losses still earn a point, and the line accounts for that.</p>
 {formula(words("Expected %") + EQ + words("intercept") + PLUS + words("slope") + "<mo>\u00d7</mo>" + words("expected share"))}
 <p><b>Gap.</b> How far a team is from the line. The league average is zero:</p>
@@ -436,7 +437,7 @@ def methods_page(scored, names):
 <p><b>How it held up in the past.</b> Over the same 282 team seasons, first-half goals saved had a correlation of .21 with second-half goals saved. First-half save percentage predicted second-half goals saved about as well (.19). Most of a hot or cold run fades.</p>
 <p><b>What it can't tell you.</b> It covers a team's goalies together, not each one. It also depends on MoneyPuck's xG model, and its <a href="https://moneypuck.com/about.htm">published list of inputs</a> doesn't mention screens. A team that makes shots harder in ways the model misses will look like it has better goalies.</p>
 <p>Goals saved above expected is a standard goalie statistic. <a href="https://hockeystats.com/about/team-cards">HockeyStats.com</a> also ranks teams by it.</p>
-<h3>Where the idea came from</h3>
+<h3 id="idea">Where the idea came from</h3>
 <p>Joe learned about Pythagorean expectation in a Coursera course. Thinking it over afterward, he had the idea of using expected goals in place of actual goals. He published it in December 2022 as <a href="https://medium.com/@joeferstle/going-into-2023-which-nhl-teams-will-fade-who-could-surge-fcb884c53271">Going into 2023, which NHL teams might fade? Who could surge?</a>, using MoneyPuck's data and the same expected share formula.</p>
 <p>The article also fit a regression line to that season's teams and measured each team's distance from it, as this site does. One thing has changed: the article used win percentage, and the site uses points percentage.</p>
 <p>The following April he <a href="https://medium.com/@joeferstle/revisiting-my-mid-season-nhl-predictions-516b78c0a243">checked how his picks turned out</a>. By his count, three of the five teams went the way he expected. The Bruins were the big miss: picked to fade, they finished with the league's best record.</p>
