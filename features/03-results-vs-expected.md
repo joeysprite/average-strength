@@ -22,6 +22,7 @@ No equivalent. It leads with a power rating.
 - **Gap:** points percentage minus expected points percentage. Zero is the league average.
 - The last 20 and last 10 games use the season's slope. Until every team has played 20 games, the slope is 1.
 - The line follows Joe's December 2022 article, which used win percentage (Joe, January 1, 2027). The notebook in Sports-Analytics keeps the slope at 1, so its gaps differ slightly from the site's.
+- **Luck band:** shaded area around the red line where luck alone would leave a typical team 95% of the time. One for results and one for goaltending, wider over fewer games. Over 282 past team seasons, teams outside it at game 41 stayed on the same side afterward 81% (results, 16 teams) and 78% (goaltending, 27 teams) of the time, against 60% and 51% inside it.
 - Views: season to date, last 20 games, last 10 games, and movement since last week.
 - Say plainly what a gap can mean: goaltending, finishing, close-game results or luck. The notebook's notes list these.
 

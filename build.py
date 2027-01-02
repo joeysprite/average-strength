@@ -101,12 +101,12 @@ def on_ice(along, across):
     return x <= 100 * FT and math.hypot(*past) <= corner
 
 
-def place(teams, unit):
+def place(teams, unit, luck=0):
     """Exact position along the ice; stacked across it only so logos don't collide.
 
     When a stack would run past the boards, let the logos sit slightly closer together.
     """
-    biggest = max(abs(t["diff"]) for t in teams)
+    biggest = max(max(abs(t["diff"]) for t in teams), luck)
     blue = max(1, math.ceil(biggest / 3.4 / unit)) * unit  # the value at each blue line
     slots = [side * step for step in range(0, int(42.5 * FT), 2) for side in ((1, -1) if step else (1,))]
     orders = [lambda t: abs(t["diff"]), lambda t: t["diff"], lambda t: -t["diff"]]
@@ -123,9 +123,9 @@ def place(teams, unit):
                 return blue, placed
 
 
-def rink(teams, unit, show, what, middle="Aligned", upright=False):
+def rink(teams, unit, show, what, luck, middle="Aligned", upright=False):
     """Place teams by their `diff`. Center ice is 0,0. `upright` turns the ice for phones, with the best teams at the top."""
-    blue, placed = place(teams, unit)
+    blue, placed = place(teams, unit, luck)
     half_l, half_w = 100 * FT, 42.5 * FT
     xy = (lambda a, c: (c, -a)) if upright else (lambda a, c: (a, c))
 
@@ -143,6 +143,10 @@ def rink(teams, unit, show, what, middle="Aligned", upright=False):
     boards = f'x="{-w:g}" y="{-h:g}" width="{2 * w:g}" height="{2 * h:g}" rx="{28 * FT}"'
     parts = [f'<clipPath id="{ice}"><rect {boards}/></clipPath><rect class="ice" {boards}/>',
              f'<g clip-path="url(#{ice})">']
+    reach = luck / blue * 25 * FT  # the shaded band where luck alone would usually leave a team
+    (x1, y1), (x2, y2) = xy(-reach, -half_w), xy(reach, half_w)
+    parts.append(f'<rect class="luck" x="{min(x1, x2):g}" y="{min(y1, y2):g}" width="{abs(x2 - x1):g}" height="{abs(y2 - y1):g}"/>')
+    parts += [line(-reach, "edge"), line(reach, "edge")]
     for end in (-1, 1):
         parts += [circle(end * 89 * FT, 0, 6 * FT, "crease"), line(end * 89 * FT, "goal"), line(end * 25 * FT, "blue")]
         for across in (-22, 22):
@@ -279,26 +283,27 @@ def home(teams, cards, scored, articles):
 <p><a href="methods.html">How the comparison works</a></p></section>{coming}"""
 
     named = {t["abbr"]: t for t in teams}
-    ice = tables = leads = ""
+    ice = tables = leads = keys = ""
     spans = {"season": "this season", "last20": "over the last 20 games", "last10": "over the last 10 games"}
     heads = (f'<span class="view" data-show="team">{title}</span>'
              '<span class="view" data-show="goalies" hidden>On the red line, goalies allow as many goals as expected</span>')
     for view, view_name in VIEWS.items():
         windows = scored["views"][view]
         for window, window_name in WINDOWS.items():
-            table = windows[window]
+            table, band = windows[window], scored["bands"][view][window]
+            inside = lambda row, key: "Inside the luck band" if abs(row[key]) <= band[key] else "Outside the luck band"
             at = "at 5-on-5" if view == "5v5" else "in all situations"
 
             def team_note(abbr):
                 name, row = named[abbr]["name"], table[abbr]
                 return (f'{name} {spans[window]}: {share(row["gap"], True)}. Points {share(row["pct"])}, expected {share(row["expected"])}. '
-                        f'xG {row["xgf"]:.2f} for, {row["xga"]:.2f} against{" at 5-on-5" if view == "5v5" else ""}. Record {row["record"]}.')
+                        f'xG {row["xgf"]:.2f} for, {row["xga"]:.2f} against{" at 5-on-5" if view == "5v5" else ""}. Record {row["record"]}. {inside(row, "gap")}.')
 
             def goalie_note(abbr):
                 name, row = named[abbr]["name"], table[abbr]
                 trend = ", ".join(f"{label} {signed(windows[w][abbr]['saved'])}" for w, label in (("season", "season"), ("last20", "last 20"), ("last10", "last 10")))
                 return (f'{name} goalies {spans[window]}{" at 5-on-5" if view == "5v5" else ""}: {total(row)} goals saved above expected in {row["gp"]} games. '
-                        f'Per game: {trend}.')
+                        f'Per game: {trend}. {inside(row, "saved")}.')
 
             for show in SHOWS:
                 tag = f'class="view" data-view="{view}" data-window="{window}" data-show="{show}"{"" if (view, window, show) == ("all", "season", "team") else " hidden"}'
@@ -306,15 +311,19 @@ def home(teams, cards, scored, articles):
                 placed = [named[abbr] | {"diff": row[key], "note": note(abbr)} for abbr, row in table.items()]
                 top, best = max(table.items(), key=lambda item: item[1][key])
                 name = escape(named[top]["name"])
+                outside = sorted((abbr for abbr in table if abs(table[abbr][key]) > band[key]), key=lambda abbr: -abs(table[abbr][key]))
+                size = share(band[key]) if show == "team" else f"{band[key]:.2f} a game"
+                who = escape(", ".join(named[abbr]["name"] for abbr in outside)) or "none"
+                keys += f'<p {tag}><span class="swatch"></span><b>Shaded: could be luck</b> (up to {size} either way). Outside it: {who}.</p>'
                 if show == "team":
                     lead = ("Teams on the plus side have more points than their expected goals (xG) suggest. Teams on the minus side have fewer. "
                             f"The {name} are furthest ahead {spans[window]}, at {share(best[key], True)} {at}, through {long_date(scored['through'])}.")
-                    ice += f'<div {tag}>{rinks(placed, 0.01, lambda v: share(v, True), "points percentage against expected")}</div>'
+                    ice += f'<div {tag}>{rinks(placed, 0.01, lambda v: share(v, True), "points percentage against expected", band["gap"])}</div>'
                     body = expected_table(table, named, window == "season")
                 else:
                     lead = ("Goals saved above expected: the xG a team's goalies faced, minus the goals they allowed. Plus side is better. "
                             f"{name} goalies lead {spans[window]}, at {total(best)} {at}, through {long_date(scored['through'])}.")
-                    ice += f'<div {tag}>{rinks(placed, 0.05, lambda v: signed(v) + " a game", "goals saved above expected per game", "As expected")}</div>'
+                    ice += f'<div {tag}>{rinks(placed, 0.05, lambda v: signed(v) + " a game", "goals saved above expected per game", band["saved"], "As expected")}</div>'
                     body = goalie_table(windows, window, named)
                 leads += f"<span {tag}>{lead}</span>"
                 tables += f'<div {tag}><h2>{window_name}, {view_name[0].lower() + view_name[1:]}{"" if show == "team" else ": goaltending"}</h2>{body}</div>'
@@ -322,6 +331,7 @@ def home(teams, cards, scored, articles):
 <p class="lede">{leads}</p>
 <div class="switches">{switch("show", SHOWS, "Show")}{switch("view", VIEWS, "Chances from")}{switch("window", WINDOWS, "Games")}</div>
 {ice}
+<div class="band">{keys}</div>
 <p class="readout" aria-live="polite">Pick a team to see its numbers, then switch to Goaltending to see if its goalies are driving them.</p>
 <p class="key">Only the distance from the red line matters. Teams are spread across the ice so their logos don't cover each other.</p></section>
 <section>{tables}
@@ -407,7 +417,7 @@ def methods_page(scored, names):
     articles_note = """<section id="articles"><h2>Articles</h2>
 <p>Articles mix the numbers with the people and stories behind them, so they include opinion. Numbers in an article are from the day it was published and don't change with the weekly updates.</p></section>"""
     return f"""<h1>Methods</h1><p class="lede">What each tab shows, where its numbers come from and what they can't tell you.</p>
-<nav class="jump" aria-label="On this page"><a href="#expected">Results vs. expected</a><a href="#line">The regression line</a><a href="#goaltending">Goaltending</a><a href="#idea">Where the idea came from</a><a href="#teams">Teams</a>{'<a href="#articles">Articles</a>' if HAS_ARTICLES else ""}<a href="#updates">Updates</a><a href="#name">Why \u201cAverage Strength\u201d?</a></nav>
+<nav class="jump" aria-label="On this page"><a href="#expected">Results vs. expected</a><a href="#line">The regression line</a><a href="#luck">The luck band</a><a href="#goaltending">Goaltending</a><a href="#idea">Where the idea came from</a><a href="#teams">Teams</a>{'<a href="#articles">Articles</a>' if HAS_ARTICLES else ""}<a href="#updates">Updates</a><a href="#name">Why \u201cAverage Strength\u201d?</a></nav>
 <div class="methods">
 <section id="expected"><h2>Results vs. expected</h2>
 <p><b>What it asks.</b> Has a team earned more or fewer points than the quality of its chances, for and against, would suggest?</p>
@@ -437,6 +447,20 @@ def methods_page(scored, names):
 <p><b>How it held up in the past.</b> Over the same 282 team seasons, first-half goals saved had a correlation of .21 with second-half goals saved. First-half save percentage predicted second-half goals saved about as well (.19). Most of a hot or cold run fades.</p>
 <p><b>What it can't tell you.</b> It covers a team's goalies together, not each one. It also depends on MoneyPuck's xG model, and its <a href="https://moneypuck.com/about.htm">published list of inputs</a> doesn't mention screens. A team that makes shots harder in ways the model misses will look like it has better goalies.</p>
 <p>Goals saved above expected is a standard goalie statistic. <a href="https://hockeystats.com/about/team-cards">HockeyStats.com</a> also ranks teams by it.</p>
+<h3 id="luck">The luck band</h3>
+<p>A shot with a 10% chance either goes in or it doesn't, so goals bounce around xG even when nothing unusual is happening. The shaded band shows how far luck alone would leave a typical team from the red line, 95% of the time. It gets wider over fewer games, because luck has less time to even out.</p>
+<p><b>Team.</b> We work out how much a team's points would vary in each game if goals followed the two teams' xG and nothing else. Ties go to overtime, and a third of those to a shootout.</p>
+<p><b>Goaltending.</b> Each shot is a weighted coin flip. For a group of similar shots:</p>
+{formula(words("Variance") + EQ + words("shots") + "<mo>\u00d7</mo><mi>p</mi><mo>\u00d7</mo><mo>(</mo><mn>1</mn>" + MINUS + "<mi>p</mi><mo>)</mo>")}
+<p>Here <i>p</i> is the average chance of scoring. We do this for low, medium and high danger shots and add them up.</p>
+<p><b>How to read it.</b> Inside the band means we can't rule out luck. It doesn't prove the result was luck. With 32 teams, one or two would land outside by chance alone.</p>
+<p><b>How it held up in the past.</b> We checked the same 282 team seasons, comparing each team's first 41 games with the rest of its season.</p>
+<div class="scroll"><table><thead><tr><th>Halfway through the season</th><th class="num">Teams</th><th class="num">Same side of the line afterward</th></tr></thead><tbody>
+<tr><th scope="row">Results, outside the band</th><td class="num">16</td><td class="num">81%</td></tr>
+<tr><th scope="row">Results, inside</th><td class="num">266</td><td class="num">60%</td></tr>
+<tr><th scope="row">Goaltending, outside the band</th><td class="num">27</td><td class="num">78%</td></tr>
+<tr><th scope="row">Goaltending, inside</th><td class="num">255</td><td class="num">51%</td></tr></tbody></table></div>
+<p>A coin flip would be 50%. Few teams were outside the band, so those percentages are rough. Even for them, only about a third of the gap carried over.</p>
 <h3 id="idea">Where the idea came from</h3>
 <p>Joe learned about Pythagorean expectation in a Coursera course. Thinking it over afterward, he had the idea of using expected goals in place of actual goals. He published it in December 2022 as <a href="https://medium.com/@joeferstle/going-into-2023-which-nhl-teams-will-fade-who-could-surge-fcb884c53271">Going into 2023, which NHL teams might fade? Who could surge?</a>, using MoneyPuck's data and the same expected share formula.</p>
 <p>The article also fit a regression line to that season's teams and measured each team's distance from it, as this site does. One thing has changed: the article used win percentage, and the site uses points percentage.</p>

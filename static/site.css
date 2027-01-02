@@ -97,3 +97,7 @@ th[aria-sort] button { color: var(--ink); font-weight: 750; text-decoration: und
 .related { padding-left: 1.2em; } .related li { margin-bottom: 8px; }
 .readout { font-variant-numeric: tabular-nums; }
 .choice > span { display: block; margin-bottom: 6px; color: var(--soft); font-size: .95rem; }
+/* Luck band */
+.luck { fill: #f6e7b4; } .rink line.edge { stroke: #a97f12; stroke-width: 2; stroke-dasharray: 7 5; }
+.band p { margin: 12px 0 0; } .band p[hidden] { display: none; }
+.swatch { display: inline-block; width: 26px; height: 15px; margin-right: 8px; vertical-align: -2px; background: #f6e7b4; border: 1px dashed #a97f12; }

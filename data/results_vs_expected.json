@@ -13,6 +13,36 @@
    "fitted": true
   }
  },
+ "bands": {
+  "all": {
+   "season": {
+    "gap": 0.13473,
+    "saved": 0.4769
+   },
+   "last20": {
+    "gap": 0.18958,
+    "saved": 0.66755
+   },
+   "last10": {
+    "gap": 0.26787,
+    "saved": 0.94804
+   }
+  },
+  "5v5": {
+   "season": {
+    "gap": 0.13473,
+    "saved": 0.41707
+   },
+   "last20": {
+    "gap": 0.18958,
+    "saved": 0.58897
+   },
+   "last10": {
+    "gap": 0.26787,
+    "saved": 0.83603
+   }
+  }
+ },
  "views": {
   "all": {
    "season": {

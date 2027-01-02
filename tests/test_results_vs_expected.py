@@ -8,12 +8,12 @@ from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-from results_vs_expected import MIN_GAMES, build, fit_slope, points, score
+from results_vs_expected import MIN_GAMES, build, fit_slope, goal_spread, luck_bands, points, points_spread, score
 
 
 def game(number, goals, xg, seconds=3600):
     return {"id": number, "date": date(2026, 10, number), "goals": goals, "seconds": seconds, "all": xg, "5v5": xg,
-            "manned": {view: [goals[1], xg[1]] for view in ("all", "5v5")}}
+            "manned": {view: [goals[1], xg[1], goal_spread(xg[1], 20)] for view in ("all", "5v5")}}
 
 
 class Scoring(unittest.TestCase):
@@ -51,7 +51,7 @@ class Scoring(unittest.TestCase):
         return teams
 
     def test_line(self):
-        _, views, lines = build(self.season(40), {})
+        _, views, lines, _ = build(self.season(40), {})
         for view, windows in views.items():
             self.assertTrue(lines[view]["fitted"])
             for table in windows.values():
@@ -60,6 +60,16 @@ class Scoring(unittest.TestCase):
                     self.assertAlmostEqual(row["pct"] - row["expected"], row["gap"])
                 a, c = table["AAA"], table["CCC"]  # every window uses the season's slope
                 self.assertAlmostEqual((a["expected"] - c["expected"]) / (a["share"] - c["share"]), lines[view]["slope"], places=4)
+
+    def test_luck(self):
+        self.assertAlmostEqual(goal_spread(3, 30), 30 * 0.1 * 0.9)  # 30 shots at 10%
+        self.assertEqual(goal_spread(0, 0), 0)
+        self.assertAlmostEqual(points_spread(0, 0), 2 / 9)  # always tied: 2 points a third of the time, otherwise 1
+        self.assertLess(points_spread(6, 1), points_spread(3, 3))  # lopsided games leave less to luck
+        teams = self.season(40)
+        full, ten = luck_bands(teams, "all"), luck_bands(teams, "all", 10)
+        self.assertAlmostEqual(ten["gap"], 2 * full["gap"], places=4)  # a quarter of the games, twice the band
+        self.assertAlmostEqual(ten["saved"], 2 * full["saved"], places=4)
 
     def test_slope(self):
         self.assertEqual(fit_slope(score(self.season(MIN_GAMES - 1), "all", {})), 1)
