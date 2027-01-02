@@ -417,9 +417,9 @@ def methods_page(scored, names):
 {formula(words("Points %") + EQ + frac(words("points earned"), "<mn>2</mn><mo>\u00d7</mo>" + words("games played")))}
 <p>We count a shootout as a tie, one point each. Overtime results count as usual. Official points percentage has its own column and isn't used in the score.</p>
 <p><b>Expected points percentage.</b> We fit a regression line through this season's 32 teams, with expected share across and points percentage up. The line shows the points percentage that usually goes with each expected share this season. Overtime losses still earn a point, and the line accounts for that.</p>
-{formula(words("Expected points %") + EQ + words("intercept") + PLUS + words("slope") + "<mo>\u00d7</mo>" + words("expected share"))}
+{formula(words("Expected %") + EQ + words("intercept") + PLUS + words("slope") + "<mo>\u00d7</mo>" + words("expected share"))}
 <p><b>Gap.</b> How far a team is from the line. The league average is zero:</p>
-{formula(words("Gap") + EQ + words("points %") + MINUS + words("expected points %"))}
+{formula(words("Gap") + EQ + words("points %") + MINUS + words("expected %"))}
 {slopes}
 {example}
 <p><b>The switches.</b> \u201c5-on-5 only\u201d changes the xG, not the points. Points always come from the whole game, so that gap also includes special teams, overtime and empty-net goals. The last 20 and last 10 games are each team's own most recent games.</p>
