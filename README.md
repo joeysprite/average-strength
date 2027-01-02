@@ -27,7 +27,7 @@ Then open http://localhost:8000.
 
 4. Commit and push `data/results_vs_expected.json` and `data/shootout_winners.json`.
 
-Scores follow the method in [Sports-Analytics](https://github.com/joeysprite/Sports-Analytics/blob/main/NHL/pythagorean%20expectation.ipynb). To check the code, run `python -m unittest discover tests`.
+The site's Methods page explains the scoring. To check the code, run `python -m unittest discover tests`.
 
 ## Write an article
 

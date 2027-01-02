@@ -14,7 +14,7 @@ No equivalent. This is ours.
 
 ## Our hockey version
 
-- Written by Joe, not generated from data.
+- Written by Joe. AI is used mostly to proofread, and the Articles page says so.
 - Themes return within a season and from one season to the next, so each article links to earlier ones on the same theme.
 - Articles are grouped by season and filtered by theme.
 - Every article credits earlier published work on the same or a similar topic, and says what it adds.
@@ -32,6 +32,7 @@ Nothing.
 
 1. Done: Articles tab, article pages, themes, drafts, pictures with captions, formulas.
 2. Choose the first themes.
+   First article (Joe, January 1, 2027): what Pythagorean expectation is, and what our altered version is trying to do. Joe writes it.
 3. Publish the first article, then set this card to live with `page: articles.html`.
 
 ## Done when

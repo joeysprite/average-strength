@@ -220,7 +220,8 @@ def teaser(article, root="", level=3):
 
 
 def articles_page(articles):
-    head = '<h1>Articles</h1><p class="lede">The people and stories behind the numbers.</p>'
+    head = ('<h1>Articles</h1><p class="lede">The people and stories behind the numbers.</p>'
+            '<p>I write most of these articles myself. I use AI mostly to proofread, not to generate them.</p>')
     used = [t for t in SITE["themes"] if any(a["theme"] == t for a in articles)]
     pills = "".join(f'<button data-theme="{escape(t)}" aria-pressed="{"false" if t else "true"}">{escape(t) or "All"}</button>' for t in ["", *used])
     seasons = ""
