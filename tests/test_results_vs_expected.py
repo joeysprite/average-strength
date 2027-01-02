@@ -4,11 +4,11 @@
 """
 import sys
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-from results_vs_expected import points, score
+from results_vs_expected import MIN_GAMES, build, fit_slope, points, score
 
 
 def game(number, goals, xg, seconds=3600):
@@ -31,7 +31,7 @@ class Scoring(unittest.TestCase):
         teams = {"AAA": [game(1, (3, 1), (1, 3)), game(3, (2, 2), (1, 3), 3900)],
                  "BBB": [game(1, (1, 3), (3, 1)), game(3, (2, 2), (3, 1), 3900)]}
         table = score(teams, "all", self.winners)
-        self.assertAlmostEqual(table["AAA"]["expected"], 0.1)
+        self.assertAlmostEqual(table["AAA"]["share"], 0.1)
         self.assertAlmostEqual(table["AAA"]["pct"], 0.75)
         self.assertAlmostEqual(table["AAA"]["official"], 1.0)
         self.assertAlmostEqual(table["AAA"]["gap"], 0.65)
@@ -40,6 +40,32 @@ class Scoring(unittest.TestCase):
         for row in table.values():
             self.assertAlmostEqual(row["saved"], row["faced"] - row["allowed"])
 
+    def season(self, count):
+        """Three teams with different chances and results, and a cold last 10 games for AAA."""
+        start, teams = date(2026, 10, 1), {}
+        for team, xg, wins in (("AAA", (3, 2), 0.7), ("BBB", (2.5, 2.5), 0.4), ("CCC", (2, 3), 0.3)):
+            teams[team] = []
+            for n in range(count):
+                won = (n % 10) < wins * 10 and not (team == "AAA" and n >= count - 10)
+                teams[team].append(game(1, (3, 1) if won else (1, 3), xg) | {"id": n, "date": start + timedelta(days=n)})
+        return teams
+
+    def test_line(self):
+        _, views, lines = build(self.season(40), {})
+        for view, windows in views.items():
+            self.assertTrue(lines[view]["fitted"])
+            for table in windows.values():
+                self.assertAlmostEqual(sum(row["gap"] for row in table.values()), 0)
+                for row in table.values():
+                    self.assertAlmostEqual(row["pct"] - row["expected"], row["gap"])
+                a, c = table["AAA"], table["CCC"]  # every window uses the season's slope
+                self.assertAlmostEqual((a["expected"] - c["expected"]) / (a["share"] - c["share"]), lines[view]["slope"], places=4)
+
+    def test_slope(self):
+        self.assertEqual(fit_slope(score(self.season(MIN_GAMES - 1), "all", {})), 1)
+        self.assertNotAlmostEqual(fit_slope(score(self.season(MIN_GAMES), "all", {})), 1, places=2)
+        made_up = {t: {"gp": 40, "share": x, "pct": 0.1 + 0.8 * x} for t, x in zip("ABC", (0.4, 0.5, 0.7))}
+        self.assertAlmostEqual(fit_slope(made_up), 0.8)
 
 
 if __name__ == "__main__":

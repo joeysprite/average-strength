@@ -2,9 +2,12 @@
 
     python scripts/results_vs_expected.py path/to/all_teams.csv
 
-Same method as NHL/pythagorean expectation.ipynb in the Sports-Analytics repo:
-expected = xG for^2 / (xG for^2 + xG against^2), and
-gap = points percentage - expected - the league average of that difference.
+The expected share is the one in NHL/pythagorean expectation.ipynb (Sports-Analytics repo). The line
+follows Joe's December 2022 article.
+
+expected share = xG for^2 / (xG for^2 + xG against^2)
+expected points percentage = intercept + slope x expected share, a line fit to this season's teams
+gap = points percentage - expected points percentage
 
 The scored points percentage counts a shootout as a tie (1 point each). Official
 points are saved for reference and don't affect the gap.
@@ -24,10 +27,12 @@ import urllib.request
 from collections import defaultdict
 from datetime import date, timedelta
 from pathlib import Path
+from statistics import linear_regression
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 CODES = {"L.A": "LAK", "N.J": "NJD", "S.J": "SJS", "T.B": "TBL"}
 SITUATIONS = {"all": "all", "5on5": "5v5"}  # MoneyPuck's name: ours
+MIN_GAMES = 20  # games every team needs before the slope is fitted
 MANNED = ("5on5", "5on4", "4on5")  # leaves out "other", where empty-net play falls
 WINDOWS = {"season": None, "last20": 20, "last10": 10}
 
@@ -114,7 +119,22 @@ def record(games, team, winners):
     return f"{wins}-{len(games) - wins - late}-{late}"
 
 
-def score(teams, view, winners, last=None):
+def fit_slope(table):
+    """Slope of this season's line: points percentage against expected share, one point per team.
+
+    Until every team has played MIN_GAMES, the slope stays at 1, because a line through
+    so few games mostly follows luck.
+    """
+    if min(row["gp"] for row in table.values()) < MIN_GAMES:
+        return 1.0
+    shares = [row["share"] for row in table.values()]
+    if max(shares) == min(shares):
+        return 1.0
+    return linear_regression(shares, [row["pct"] for row in table.values()]).slope
+
+
+def score(teams, view, winners, last=None, slope=None):
+    """Every team's numbers. With no slope given, fit one. The line always passes through the league average."""
     table = {}
     for team, games in teams.items():
         games = games[-last:] if last else games
@@ -124,15 +144,17 @@ def score(teams, view, winners, last=None):
         xgf, xga = (sum(g[view][side] for g in games) for side in (0, 1))
         earned = [points(g, team, winners) for g in games]
         table[team] = {
-            "gp": n, "xgf": xgf / n, "xga": xga / n, "expected": xgf ** 2 / (xgf ** 2 + xga ** 2) if xgf or xga else 0.5,
+            "gp": n, "xgf": xgf / n, "xga": xga / n, "share": xgf ** 2 / (xgf ** 2 + xga ** 2) if xgf or xga else 0.5,
             "pct": sum(p[0] for p in earned) / (2 * n), "official": sum(p[1] for p in earned) / (2 * n),
             "record": record(games, team, winners),
         }
         allowed, faced = (sum(g["manned"][view][i] for g in games) for i in (0, 1))
         table[team] |= {"faced": faced / len(games), "allowed": allowed / len(games), "saved": (faced - allowed) / len(games)}
-    typical = sum(t["pct"] - t["expected"] for t in table.values()) / len(table)
+    slope = fit_slope(table) if slope is None else slope
+    intercept = sum(row["pct"] - slope * row["share"] for row in table.values()) / len(table)
     for row in table.values():
-        row["gap"] = row["pct"] - row["expected"] - typical
+        row["expected"] = intercept + slope * row["share"]
+        row["gap"] = row["pct"] - row["expected"]
     return table
 
 
@@ -140,14 +162,18 @@ def build(teams, winners):
     through = max(g["date"] for games in teams.values() for g in games)
     week_ago = through - timedelta(days=7)
     before = {team: [g for g in games if g["date"] <= week_ago] for team, games in teams.items()}
-    views = {}
+    views, lines = {}, {}
     for view in SITUATIONS.values():
-        views[view] = {name: score(teams, view, winners, last) for name, last in WINDOWS.items()}
+        slope = fit_slope(score(teams, view, winners))  # the last 20 and last 10 games use the season's slope too
+        views[view] = {name: score(teams, view, winners, last, slope) for name, last in WINDOWS.items()}
+        row = next(iter(views[view]["season"].values()))
+        lines[view] = {"slope": round(slope, 5), "intercept": round(row["expected"] - slope * row["share"], 5),
+                       "fitted": min(r["gp"] for r in views[view]["season"].values()) >= MIN_GAMES}
         if any(before.values()):
             then = score(before, view, winners)
             for team, row in views[view]["season"].items():
                 row["change"] = row["gap"] - then[team]["gap"] if team in then else None
-    return through, views
+    return through, views, lines
 
 
 def main():
@@ -156,10 +182,10 @@ def main():
     season, teams = read_games(sys.argv[1])
     if len(teams) != 32:
         raise SystemExit(f"Expected 32 teams in {season}, found {len(teams)}: {', '.join(sorted(teams))}")
-    through, views = build(teams, shootout_winners(teams))
+    through, views, lines = build(teams, shootout_winners(teams))
     rounded = {v: {w: {t: {k: round(x, 5) if isinstance(x, float) else x for k, x in row.items()} for t, row in sorted(table.items())}
                    for w, table in windows.items()} for v, windows in views.items()}
-    out = {"season": season, "through": through.isoformat(), "views": rounded}
+    out = {"season": season, "through": through.isoformat(), "lines": lines, "views": rounded}
     (DATA / "results_vs_expected.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     top = max(rounded["all"]["season"].items(), key=lambda item: item[1]["gap"])
     print(f"{season}-{(season + 1) % 100:02d} through {through}. Furthest above expected: {top[0]} {top[1]['gap']:+.3f}")

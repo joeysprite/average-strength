@@ -386,15 +386,23 @@ def methods_page(scored, names):
     example = ""
     if scored:
         abbr, row = max(scored["views"]["all"]["season"].items(), key=lambda item: item[1]["gap"])
-        raw = row["pct"] - row["expected"]
         num = lambda value: f"<mn>{value}</mn>"
-        league = raw - row["gap"]
         f, a = f'{row["xgf"]:.2f}', f'{row["xga"]:.2f}'
+        line = scored["lines"]["all"]
+        start, slope = line["intercept"], f'{line["slope"]:.2f}'
         example = (f'<h3>Worked example: {escape(names[abbr])}</h3><p>Through {long_date(scored["through"])}, in all situations, they average {f} xG for and {a} against per game.</p>'
-                   + formula(words("Expected share") + EQ + frac(squared(num(f)), squared(num(f)) + PLUS + squared(num(a))) + EQ + num(share(row["expected"])))
-                   + f'<p>They have earned {share(row["pct"])} of their available points. The league average difference is {share(league, True)}.</p>'
-                   + formula(words("Gap") + EQ + num(share(row["pct"])) + MINUS + num(share(row["expected"])) + (MINUS if league >= 0 else PLUS) + num(share(abs(league))) + EQ + num(share(row["gap"], True)))
+                   + formula(words("Expected share") + EQ + frac(squared(num(f)), squared(num(f)) + PLUS + squared(num(a))) + EQ + num(share(row["share"])))
+                   + f'<p>This season\'s line has an intercept of {share(start, True)} and a slope of {slope}.</p>'
+                   + formula(words("Expected") + EQ + num(share(start).replace("-", "\u2212")) + PLUS + num(slope) + "<mo>\u00d7</mo>" + num(share(row["share"])) + EQ + num(share(row["expected"])))
+                   + f'<p>They have earned {share(row["pct"])} of their available points.</p>'
+                   + formula(words("Gap") + EQ + num(share(row["pct"])) + MINUS + num(share(row["expected"])) + EQ + num(share(row["gap"], True)))
                    + '<p class="fine">Numbers are rounded, so the last digit can be off by one.</p>')
+    slopes = ""
+    if scored:
+        full, even = (scored["lines"][view] for view in ("all", "5v5"))
+        now = (f'The slope is now {full["slope"]:.2f} in all situations and {even["slope"]:.2f} at 5-on-5. ' if full["fitted"] else "The slope is 1 for now. ")
+        slopes = (f'<p><b>The slope.</b> {now}We refit it with each weekly update. With only 32 teams it is a rough estimate, so until every team has played 20 games we use 1. '
+                  'The last 20 and last 10 games use the full season\'s slope and reset only the league average, because a line through so few games mostly follows luck.</p>')
     articles_note = """<section id="articles"><h2>Articles</h2>
 <p>Articles mix the numbers with the people and stories behind them, so they include opinion. Numbers in an article are from the day it was published and don't change with the weekly updates.</p></section>"""
     return f"""<h1>Methods</h1><p class="lede">What each tab shows, where its numbers come from and what they can't tell you.</p>
@@ -408,26 +416,28 @@ def methods_page(scored, names):
 <p><b>Points percentage.</b> A team can earn at most two points a game:</p>
 {formula(words("Points %") + EQ + frac(words("points earned"), "<mn>2</mn><mo>\u00d7</mo>" + words("games played")))}
 <p>We count a shootout as a tie, one point each. Overtime results count as usual. Official points percentage has its own column and isn't used in the score.</p>
-<p><b>Gap.</b> The difference between the two, compared with the league average of that difference:</p>
-{formula(words("Gap") + EQ + words("Points %") + MINUS + words("Expected share") + MINUS + words("league average"))}
-<p>Overtime losses still earn a point, so without the last step most teams would look like they were beating expectations.</p>
+<p><b>Expected points percentage.</b> We fit a regression line through this season's 32 teams, with expected share across and points percentage up. The line shows the points percentage that usually goes with each expected share this season. Overtime losses still earn a point, and the line accounts for that.</p>
+{formula(words("Expected points %") + EQ + words("intercept") + PLUS + words("slope") + "<mo>\u00d7</mo>" + words("expected share"))}
+<p><b>Gap.</b> How far a team is from the line. The league average is zero:</p>
+{formula(words("Gap") + EQ + words("points %") + MINUS + words("expected points %"))}
+{slopes}
 {example}
 <p><b>The switches.</b> \u201c5-on-5 only\u201d changes the xG, not the points. Points always come from the whole game, so that gap also includes special teams, overtime and empty-net goals. The last 20 and last 10 games are each team's own most recent games.</p>
 <p><b>What it can't tell you.</b> A gap doesn't say why. Goaltending, finishing, close-game results and luck all end up in it. It isn't adjusted for schedule strength, and a 10-game gap can swing on a single result. It describes what has happened and isn't a forecast.</p>
-<p><b>How it held up in the past.</b> We checked the nine full 82-game seasons from 2015-16 to 2025-26, 282 team seasons in all, splitting each at game 41. A team's gap in the first half had a correlation of only .32 with its gap in the second half, so most of a gap tends to fade. On its own, expected share predicted second-half results about as well as the standings did (.56 against .59).</p>
-<p>The method comes from <a href="https://github.com/joeysprite/Sports-Analytics/blob/main/NHL/pythagorean%20expectation.ipynb">this notebook</a>, which also tests it on past seasons. The site's version is <a href="https://github.com/joeysprite/average-strength/blob/main/scripts/results_vs_expected.py">here</a>.</p>
+<p><b>How it held up in the past.</b> We checked the nine full 82-game seasons from 2015-16 to 2025-26, 282 team seasons in all, splitting each at game 41. A team's gap in the first half had a correlation of only .31 with its gap in the second half, so most of a gap tends to fade. On its own, expected share predicted second-half results about as well as the standings did (.56 against .59).</p>
+<p>The formula comes from <a href="https://github.com/joeysprite/Sports-Analytics/blob/main/NHL/pythagorean%20expectation.ipynb">this notebook</a>, which also tests it on past seasons. The site's version is <a href="https://github.com/joeysprite/average-strength/blob/main/scripts/results_vs_expected.py">here</a>.</p>
 <h3 id="goaltending">Goaltending</h3>
 <p>The Goaltending switch shows goals saved above expected: how many more, or fewer, goals a team's goalies allowed than the chances they faced would suggest.</p>
 {formula(words("Goals saved") + EQ + "<msub><mi>xG</mi><mtext>against</mtext></msub>" + MINUS + words("goals against"))}
 <p>The rink uses the number per game, so a full season can be compared with the last 20 or last 10 games. The table also has the total.</p>
 <p>We count 5-on-5, power play and penalty kill. Empty-net goals are left out, along with time at 3-on-3 and 4-on-4, because MoneyPuck groups those together. That's why xG against here is a little lower than in the Team view.</p>
-<p><b>How it connects to the gap.</b> Over nine past seasons, a team's goals saved per game had a correlation of .67 with its gap. When a team is beating expectations, goaltending is a good first place to look.</p>
+<p><b>How it connects to the gap.</b> Over nine past seasons, a team's goals saved per game had a correlation of .63 with its gap. When a team is beating expectations, goaltending is a good first place to look.</p>
 <p><b>How it held up in the past.</b> Over the same 282 team seasons, first-half goals saved had a correlation of .21 with second-half goals saved. First-half save percentage predicted second-half goals saved about as well (.19). Most of a hot or cold run fades.</p>
 <p><b>What it can't tell you.</b> It covers a team's goalies together, not each one. It also depends on MoneyPuck's xG model, and its <a href="https://moneypuck.com/about.htm">published list of inputs</a> doesn't mention screens. A team that makes shots harder in ways the model misses will look like it has better goalies.</p>
 <p>Goals saved above expected is a standard goalie statistic. <a href="https://hockeystats.com/about/team-cards">HockeyStats.com</a> also ranks teams by it.</p>
 <h3>Where the idea came from</h3>
 <p>Joe learned about Pythagorean expectation in a Coursera course. Thinking it over afterward, he had the idea of using expected goals in place of actual goals. He published it in December 2022 as <a href="https://medium.com/@joeferstle/going-into-2023-which-nhl-teams-will-fade-who-could-surge-fcb884c53271">Going into 2023, which NHL teams might fade? Who could surge?</a>, using MoneyPuck's data and the same expected share formula.</p>
-<p>The next step has changed since then. The article fit a regression line of win percentage on expected share, and measured each team's distance from that line. This site uses points percentage instead, and subtracts the league average gap. That's the same as fixing the line's slope at 1. Over nine past seasons, the fitted slope averaged 1.06, and the two ways carried over about equally from the first half of a season to the second (.32 here, .31 with the line).</p>
+<p>The article also fit a regression line to that season's teams and measured each team's distance from it, as this site does. One thing has changed: the article used win percentage, and the site uses points percentage.</p>
 <p>The following April he <a href="https://medium.com/@joeferstle/revisiting-my-mid-season-nhl-predictions-516b78c0a243">checked how his picks turned out</a>. By his count, three of the five teams went the way he expected. The Bruins were the big miss: picked to fade, they finished with the league's best record.</p>
 <h3>Related work</h3>
 <ul class="related">
@@ -435,7 +445,7 @@ def methods_page(scored, names):
 <li><a href="https://www.stapledtothebench.com/defensive-pairs/">Stapled to the Bench (2024)</a> used expected goals with a hockey version of the formula to rate defensive pairs.</li>
 <li><a href="https://medium.com/@amritvignesh/nhl-expected-points-f6a017ebe8e7">Amrit Vignesh (2024)</a> compared NHL teams' points with expected points from MoneyPuck's data, using a Poisson model in place of the Pythagorean formula.</li>
 <li><a href="https://cursd.com/league/nhl">CURSD</a> ranks NHL teams by luck this season, and <a href="https://thehockeynews.com/news/latest-news/which-nhl-teams-are-due-for-positive-or-negative-regression-in-the-months-ahead">Ryan Lambert (2026)</a> looked at which teams are due to rise or fall. Both use expected goals.</li>
-<li>Earlier work on the formula in hockey: <a href="https://www.degruyterbrill.com/document/doi/10.2202/1559-0410.1181/html">Cochran and Blackstock (2009)</a> and <a href="https://arxiv.org/abs/1208.1725">Dayaratna and Miller (2013)</a> tested it on the NHL, <a href="https://dcsportsdork.com/2013/09/25/how-should-we-calculate-expected-points-in-the-nhl/">DC Sports Dork (2013)</a> subtracted the league average gap, as we do, and <a href="https://hockey-graphs.com/2015/09/18/exceeding-pythagorean-expectations-part-5/">Arik Parnass (2015)</a> looked for what helps teams beat the expectation.</li>
+<li>Earlier work on the formula in hockey: <a href="https://www.degruyterbrill.com/document/doi/10.2202/1559-0410.1181/html">Cochran and Blackstock (2009)</a> and <a href="https://arxiv.org/abs/1208.1725">Dayaratna and Miller (2013)</a> tested it on the NHL, <a href="https://dcsportsdork.com/2013/09/25/how-should-we-calculate-expected-points-in-the-nhl/">DC Sports Dork (2013)</a> subtracted the league average gap, and <a href="https://hockey-graphs.com/2015/09/18/exceeding-pythagorean-expectations-part-5/">Arik Parnass (2015)</a> looked for what helps teams beat the expectation.</li>
 </ul>
 <p>We haven't found an earlier article that puts expected goals into the formula for NHL teams, but we may have missed one. If so, we'd like to credit it.</p></section>
 <section id="teams"><h2>Teams</h2>

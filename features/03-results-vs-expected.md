@@ -18,8 +18,10 @@ No equivalent. It leads with a power rating.
 ## Our hockey version
 
 - **Expected share:** xG for² / (xG for² + xG against²).
-- **Gap:** points percentage (shootouts as ties) minus the expected share, minus the league average of that difference. Zero is typical for the league. Overtime losses earn a point, so without that last step most teams would look like outperformers.
-- Same method as `NHL/pythagorean expectation.ipynb` in the Sports-Analytics repository. The site's numbers must match the notebook's.
+- **Expected points percentage:** a regression line fit to this season's 32 teams, points percentage (shootouts as ties) against expected share. Each view has its own slope, refit weekly.
+- **Gap:** points percentage minus expected points percentage. Zero is the league average.
+- The last 20 and last 10 games use the season's slope. Until every team has played 20 games, the slope is 1.
+- The line follows Joe's December 2022 article, which used win percentage (Joe, January 1, 2027). The notebook in Sports-Analytics keeps the slope at 1, so its gaps differ slightly from the site's.
 - Views: season to date, last 20 games, last 10 games, and movement since last week.
 - Say plainly what a gap can mean: goaltending, finishing, close-game results or luck. The notebook's notes list these.
 
@@ -38,14 +40,14 @@ Nothing.
 
 1. Done: `scripts/results_vs_expected.py`, checked against the notebook's code on invented games.
 2. Done: the home page, with the toggle, three windows, rink and table. Numbers appear once real data is added.
-3. Done: run on the real file through December 29, 2026. All 32 teams match the notebook in every view.
+3. Done: run on the real file through December 29, 2026. All 32 teams matched the notebook in every view, before the change to a fitted slope.
 4. Done: card set to live.
 5. Add the column to the Teams page.
 6. Ask MoneyPuck for permission to automate the weekly download.
 
 ## Done when
 
-- Every team matches the notebook to three decimals.
+- Points, xG and expected share match the notebook.
 - The weekly update is one download and one command.
 - The page credits MoneyPuck and shows the date of the data.
 

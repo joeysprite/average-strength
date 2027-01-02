@@ -25,7 +25,7 @@ This team is beating expectations. Is its goaltending driving that, and is it im
 
 Nine full seasons from 2015-16 to 2025-26.
 
-- Goals saved per game has a correlation of .67 with the gap.
+- Goals saved per game has a correlation of .63 with the gap.
 - First half to second half: .21. Save percentage predicts second-half goals saved about as well (.19).
 
 ## Related work
